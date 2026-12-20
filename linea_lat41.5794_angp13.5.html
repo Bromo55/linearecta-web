@@ -509,6 +509,19 @@ $("#sevChips").addEventListener("click", (e) => { const b = e.target.closest("[d
 function onIncActivate(e) { const el = e.target.closest(".inc"); if (!el) return; if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); selectInc(+el.dataset.id, true); }
 $("#incList").addEventListener("click", onIncActivate);
 $("#incList").addEventListener("keydown", onIncActivate);
+// Desplaza solo la lista que contiene el elemento, nunca la ventana.
+function scrollInside(el) {
+  let box = el.parentElement;
+  while (box && box !== document.body) {
+    const st = getComputedStyle(box);
+    if (/(auto|scroll)/.test(st.overflowY) && box.scrollHeight > box.clientHeight) break;
+    box = box.parentElement;
+  }
+  if (!box || box === document.body) return;
+  const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (r.top < b.top) box.scrollTop -= b.top - r.top + 8;
+  else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 8;
+}
 function selectInc(id, fly) {
   selInc = id;
   const inc = INC[id];
@@ -524,7 +537,7 @@ function selectInc(id, fly) {
     activateTab("pInc");
   }
   renderInc();
-  const el = document.querySelector(`.inc[data-id="${id}"]`); if (el && !fly) el.scrollIntoView({ block: "nearest" });
+  const el = document.querySelector(`.inc[data-id="${id}"]`); if (el && !fly) scrollInside(el);
 }
 chipRow(); renderInc();
 

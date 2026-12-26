@@ -14,6 +14,7 @@
   --bg: #f4f1e8; --surface: #fbfaf5; --surface-2: #efebdf; --ink: #1d2520; --muted: #66706a;
   --line: #d8d2c2; --accent: #b8502a; --accent-ink: #fff; --focus: #1f78b4;
   --sev-alta: #c0392b; --sev-media: #d68a1c; --sev-baja: #7c8a6e; --sev-info: #8a94a0;
+  --sev-alta-ink: #a52f23; --sev-media-ink: #805008; --sev-baja-ink: #4d5c3c; --sev-info-ink: #4c5763;
   --shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px -12px rgba(40,30,10,.18);
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   --sans: "Instrument Sans", system-ui, "Segoe UI", sans-serif;
@@ -22,24 +23,25 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #141815; --surface: #1b201c; --surface-2: #232a25; --ink: #e8e6dc; --muted: #9aa39c;
-    --line: #333b35; --accent: #e07b4f; --accent-ink: #141815; --focus: #5aa9e6;
+    --line: #333b35; --accent: #e07b4f; --accent-ink: #141815; --focus: #5aa9e6; --sev-alta-ink: #ff8f80; --sev-media-ink: #e8a54a; --sev-baja-ink: #adbc9a; --sev-info-ink: #aeb8c4;
     --shadow: 0 1px 0 rgba(255,255,255,.03), 0 10px 30px -14px rgba(0,0,0,.6);
   }
 }
 :root[data-theme="dark"] {
   --bg: #141815; --surface: #1b201c; --surface-2: #232a25; --ink: #e8e6dc; --muted: #9aa39c;
-  --line: #333b35; --accent: #e07b4f; --accent-ink: #141815; --focus: #5aa9e6;
+  --line: #333b35; --accent: #e07b4f; --accent-ink: #141815; --focus: #5aa9e6; --sev-alta-ink: #ff8f80; --sev-media-ink: #e8a54a; --sev-baja-ink: #adbc9a; --sev-info-ink: #aeb8c4;
   --shadow: 0 1px 0 rgba(255,255,255,.03), 0 10px 30px -14px rgba(0,0,0,.6);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
 body { padding: 20px 24px 40px; max-width: 1600px; margin: 0 auto; }
 a { color: var(--accent); }
+.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
 /* cabecera */
 header.top { display: flex; gap: 16px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px; }
-.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+.eyebrow { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 h1 { font-family: var(--serif); font-weight: 650; font-size: clamp(24px, 3.2vw, 38px); line-height: 1.1; margin: 6px 0 6px; letter-spacing: -.01em; }
 h1 .arrow { color: var(--accent); font-weight: 500; padding: 0 .15em; }
 .sub { color: var(--muted); max-width: 70ch; }
@@ -60,7 +62,7 @@ nav.lnav .sp { flex: 1; }
 .rbar { height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 6px; overflow: hidden; }
 .rbar div { height: 100%; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); min-width: 0; }
-.card .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.card .k { font-size: 12px; color: var(--muted); }
 .card .v { font-family: var(--serif); font-size: 26px; font-weight: 650; line-height: 1.15; margin-top: 2px; white-space: nowrap; }
 .card .v small { font-family: var(--sans); font-size: 14px; font-weight: 500; color: var(--muted); }
 .card .x { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
@@ -82,7 +84,7 @@ nav.lnav .sp { flex: 1; }
 
 aside.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 560px; max-height: 72vh; overflow: hidden; }
 .tabs { display: flex; border-bottom: 1px solid var(--line); padding: 0 6px; flex: none; overflow-x: auto; }
-.tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: 600 13px var(--sans); padding: 12px 10px 10px; cursor: pointer; white-space: nowrap; }
+.tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: 600 13px var(--sans); padding: 12px 9px 10px; cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .tab .n { font-family: var(--mono); font-weight: 500; font-size: 11px; background: var(--surface-2); padding: 1px 6px; border-radius: 10px; margin-left: 4px; }
 .pane { overflow-y: auto; padding: 12px 14px 16px; flex: 1; }
@@ -98,11 +100,12 @@ aside.panel { background: var(--surface); border: 1px solid var(--line); border-
 .inc .t { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
 .inc .d { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 .inc .km { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
-.sev { display: inline-block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 0 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
-.sev.alta { background: color-mix(in srgb, var(--sev-alta) 16%, transparent); color: var(--sev-alta); }
-.sev.media { background: color-mix(in srgb, var(--sev-media) 18%, transparent); color: var(--sev-media); }
-.sev.baja { background: color-mix(in srgb, var(--sev-baja) 18%, transparent); color: var(--sev-baja); }
-.sev.info { background: color-mix(in srgb, var(--sev-info) 18%, transparent); color: var(--sev-info); }
+.sev { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+.sev::first-letter { text-transform: uppercase; }
+.sev.alta { background: color-mix(in srgb, var(--sev-alta) 16%, transparent); color: var(--sev-alta-ink); }
+.sev.media { background: color-mix(in srgb, var(--sev-media) 18%, transparent); color: var(--sev-media-ink); }
+.sev.baja { background: color-mix(in srgb, var(--sev-baja) 18%, transparent); color: var(--sev-baja-ink); }
+.sev.info { background: color-mix(in srgb, var(--sev-info) 18%, transparent); color: var(--sev-info-ink); }
 .empty { color: var(--muted); font-size: 13px; padding: 12px 4px; }
 h3 { font-family: var(--serif); font-weight: 650; font-size: 17px; margin: 14px 0 8px; }
 h3:first-child { margin-top: 2px; }
@@ -132,6 +135,7 @@ table.t tr.click:hover td { background: var(--surface-2); }
 .leaflet-container { font-family: var(--sans); background: var(--surface-2); }
 .leaflet-popup-content { font-size: 13px; }
 .mk { border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
 .mk.alta { outline: 2px solid var(--sev-alta); outline-offset: 1px; }
 .foot { margin-top: 18px; font-size: 12px; color: var(--muted); }
 
@@ -144,9 +148,11 @@ table.t tr.click:hover td { background: var(--surface-2); }
 }
 @media (max-width: 620px) {
   body { padding: 14px 16px 30px; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .card { scroll-snap-align: start; }
+  nav.lnav .long, nav.lnav .pos { display: none; }
   .card .v { font-size: 21px; }
-  .mode { left: 50px; right: 10px; top: 10px; flex-wrap: wrap; }
+  .mode { left: 50px; right: 62px; top: 10px; flex-wrap: wrap; }
   .legend { display: none; }
   #prof { height: 210px; }
 }
@@ -154,11 +160,11 @@ table.t tr.click:hover td { background: var(--surface-2); }
 </head>
 <body>
 <nav class="lnav" id="lnav" hidden aria-label="Navegación entre líneas">
-  <a class="btn" id="navIndex" href="index.html">☰ Todas las líneas</a>
+  <a class="btn" id="navIndex" href="index.html" aria-label="Todas las líneas"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h10"/></svg><span class="long">Todas las líneas</span></a>
   <span class="sp"></span>
-  <a class="btn" id="navPrev" href="#">‹ <span></span></a>
+  <a class="btn" id="navPrev" href="#"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span></span></a>
   <span class="pos" id="navPos"></span>
-  <a class="btn" id="navNext" href="#"><span></span> ›</a>
+  <a class="btn" id="navNext" href="#"><span></span><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a>
 </nav>
 <header class="top">
   <div>
@@ -167,7 +173,7 @@ table.t tr.click:hover td { background: var(--surface-2); }
     <div class="sub" id="sub"></div>
   </div>
   <div class="actions" id="actions">
-    <button class="btn" id="themeBtn" type="button" aria-label="Cambiar tema claro/oscuro">◐ Tema</button>
+    <button class="btn" id="themeBtn" type="button" aria-label="Cambiar tema claro/oscuro"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 2v12M8 5l4.5-1M8 8h6M8 11l4.5 1"/></svg>Tema</button>
   </div>
 </header>
 
@@ -190,7 +196,7 @@ table.t tr.click:hover td { background: var(--surface-2); }
       <button class="tab" role="tab" aria-selected="true" data-pane="pInc">Incidencias <span class="n" id="nInc"></span></button>
       <button class="tab" role="tab" aria-selected="false" data-pane="pTer">Terreno</button>
       <button class="tab" role="tab" aria-selected="false" data-pane="pSta">Etapas <span class="n" id="nSta"></span></button>
-      <button class="tab" role="tab" aria-selected="false" data-pane="pHow">Cómo se calcula</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="pHow">Cálculo</button>
     </div>
     <div class="pane" id="pInc" role="tabpanel">
       <div class="chips" id="catChips"></div>
@@ -283,8 +289,9 @@ function idxAtKm(km) { let lo = 0, hi = N - 1; while (lo < hi) { const m = (lo +
   $("#h1").innerHTML = `${esc(a)}<span class="arrow">→</span>${esc(b)}`;
   $("#sub").textContent = `Cruce de Portugal de costa a frontera siguiendo la recta ideal (${fmt(S.km_ideal, 1)} km) con desvíos de como mucho ${fmt(S.max_dev_m)} m para esquivar obstáculos y pendientes. Cada dato del mapa y del perfil es interactivo.`;
   const act = $("#actions");
-  if (M.gpx) act.insertAdjacentHTML("afterbegin", `<a class="btn" href="${esc(M.gpx)}" download>⤓ GPX</a>`);
-  if (M.kml) act.insertAdjacentHTML("afterbegin", `<a class="btn" href="${esc(M.kml)}" download>⤓ KML</a>`);
+  if (M.gpx) act.insertAdjacentHTML("afterbegin", `<a class="btn" href="https://www.google.com/maps/d/" target="_blank" rel="noopener" title="Abre Google My Maps: crea un mapa (o abre el tuyo), pulsa «Importar» y elige el GPX de esta línea. Usa siempre el mismo mapa para tenerlas todas juntas.">Abrir en My Maps ↗</a>`);
+  if (M.gpx) act.insertAdjacentHTML("afterbegin", `<a class="btn" href="${esc(M.gpx)}" download><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.500 11.500 7M3 13.500h10"/></svg>GPX</a>`);
+  if (M.kml) act.insertAdjacentHTML("afterbegin", `<a class="btn" href="${esc(M.kml)}" download><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.500 11.500 7M3 13.500h10"/></svg>KML</a>`);
   document.title = `${M.title || "Línea"} · ${a} → ${b}`;
 
   const c = S.counts || {};
@@ -294,9 +301,9 @@ function idxAtKm(km) { let lo = 0, hi = N - 1; while (lo < hi) { const m = (lo +
   const RAMP = ["#b8322a", "#d9622b", "#e3a13a", "#b9c25a", "#5fae5f", "#1f8a55"];
   const rCol = (r) => RAMP[Math.min(RAMP.length - 1, Math.floor(r / 100 * RAMP.length))];
   const cards = [
-    ...(RT ? [{ cls: "rating-card", k: "Rating", v: `${fmt(RT.rating, 1)} <small>/ 100</small>`, x: `${fmt(RT.risk)} puntos de riesgo<div class="rbar"><div style="width:${RT.rating}%;background:${rCol(RT.rating)}"></div></div>` }] : []),
+    ...(RT ? [{ hero: true, cls: "rating-card", k: "Rating", v: `${fmt(RT.rating, 1)} <small>/ 100</small>`, x: `${fmt(RT.risk)} puntos de riesgo<div class="rbar"><div style="width:${RT.rating}%;background:${rCol(RT.rating)}"></div></div>` }] : []),
     { k: "Distancia", v: `${fmt(S.km, 1)} <small>km</small>`, x: `${fmt(S.km_3d, 1)} km contando el desnivel` },
-    { hero: true, k: "Tiempo andando", v: `${fmtH(S.hours)}`, x: `≈ ${fmt(S.days, 1)} días de ${fmt(S.hours_per_day)} h · por senda serían ${fmtH(S.hours_opt)}` },
+    { k: "Tiempo andando", v: `${fmtH(S.hours)}`, x: `≈ ${fmt(S.days, 1)} días de ${fmt(S.hours_per_day)} h · por senda serían ${fmtH(S.hours_opt)}` },
     { k: "Desnivel", v: `↑${fmt(S.up)} <small>m</small>`, x: `↓${fmt(S.down)} m · cota ${fmt(S.elev_min)}–${fmt(S.elev_max)} m` },
     { k: "Pendiente", v: `${fmt(S.slope_max, 1)}<small>% máx</small>`, x: `media ${fmt(S.slope_mean, 1)}% · ${fmt(DATA.slope_dist.slice(2).reduce((s, b) => s + b.km, 0), 1)} km por encima del 10%` },
     { k: "Cruces", v: `${roads + waters + (c.railway || 0)}`, x: `${roads} carreteras (${c.motorway || 0} autopistas) · ${waters} de agua · ${c.railway || 0} de tren` },
@@ -414,7 +421,7 @@ function drawLegend() {
   else if (mode === "terrain") rows = DATA.terrain.map((t) => [t.color, t.name, t.km]);
   else rows = [[SURF[0].color, SURF[0].name, S.surface_km.ninguno], [SURF[1].color, SURF[1].name, S.surface_km.senda], [SURF[2].color, SURF[2].name, S.surface_km.carretera]];
   $("#legend").innerHTML = rows.filter((r) => r[2] > 0).map((r) => `<div class="row"><span class="sw" style="background:${r[0]}"></span><span style="flex:1">${esc(r[1])}</span><span class="num">${fmt(r[2], 1)} km</span></div>`).join("")
-    + `<div class="row" style="color:var(--muted);margin-top:4px">Acerca el mapa para ver también las incidencias leves.</div>`;
+    + `<div class="row" style="color:var(--muted);margin-top:4px">Acerca el mapa para ver todas las incidencias.</div>`;
 }
 $("#modeSeg").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
@@ -461,7 +468,7 @@ function renderReadout(i) {
 renderReadout(null);
 
 /* ---------- incidencias ---------- */
-const incMarkers = new Map();
+const incMarkers = new Map(), incIcons = new Map();
 for (const inc of INC) {
   const cat = CATS[inc.cat] || CATS.carretera;
   const sz = inc.sev === "alta" ? 26 : inc.sev === "media" ? 22 : 18;
@@ -469,15 +476,23 @@ for (const inc of INC) {
   const m = L.marker([inc.lat, inc.lon], { icon, title: inc.title, keyboard: false, zIndexOffset: inc.sev === "alta" ? 500 : 0 })
     .bindPopup(`<b>${esc(inc.title)}</b><br><span class="num">km ${fmt(inc.km, 2)}${inc.km_end != null ? "–" + fmt(inc.km_end, 2) : ""}</span>${inc.detail ? "<br>" + esc(inc.detail) : ""}${inc.penalty_min ? `<br>+${fmt(inc.penalty_min)} min estimados` : ""}${inc.osm ? `<br><a href="https://www.openstreetmap.org/${inc.osm}" target="_blank" rel="noopener">Ver en OSM</a>` : ""}`);
   m.on("click", () => selectInc(inc.id, false));
+  incIcons.set(inc.id, { full: icon, dot: L.divIcon({ className: "", iconSize: [10, 10], html: `<div class="dot" style="background:${cat.color}"></div>` }) });
   m.addTo(gInc); incMarkers.set(inc.id, m);
 }
-// con el mapa alejado solo se ven las incidencias graves (y la seleccionada)
-const DETAIL_ZOOM = 12;
+// con el mapa alejado: solo las graves, como puntos separados (y la seleccionada entera)
+const DETAIL_ZOOM = 12, DOT_GAP_PX = 36;
 function syncMarkers() {
-  const z = map.getZoom();
+  const z = map.getZoom(), far = z < DETAIL_ZOOM, placed = [];
   for (const i of INC) {
     const m = incMarkers.get(i.id);
-    const on = filt.cats.has(i.cat) && filt.sevs.has(i.sev) && (z >= DETAIL_ZOOM || i.sev === "alta" || i.id === selInc);
+    let on = filt.cats.has(i.cat) && filt.sevs.has(i.sev) && (!far || i.sev === "alta" || i.id === selInc);
+    if (on && far && i.id !== selInc) {
+      const p = map.project(m.getLatLng(), z);
+      on = placed.every((q) => p.distanceTo(q) >= DOT_GAP_PX);
+      if (on) placed.push(p);
+    }
+    const icon = incIcons.get(i.id)[far && i.id !== selInc ? "dot" : "full"];
+    if (m.options.icon !== icon) m.setIcon(icon);
     if (on && !gInc.hasLayer(m)) m.addTo(gInc);
     if (!on && gInc.hasLayer(m)) gInc.removeLayer(m);
   }

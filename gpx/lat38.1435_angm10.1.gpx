@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
-  <trk>
+  <wpt lat="38.211048" lon="-8.564586"><name>Agua (pastilla) Pozo</name><desc>km 18.9 · a 540 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.214582" lon="-8.559349"><name>Agua Restaurante</name><desc>km 19.3 · a 75 m de la linea · As Três Irmãs</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.21947" lon="-8.558091"><name>Agua Bar / café</name><desc>km 19.3 · a 479 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.219612" lon="-8.557961"><name>Agua Gasolinera</name><desc>km 19.3 · a 496 m de la linea · BP</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.214385" lon="-8.558781"><name>Agua Tienda</name><desc>km 19.3 · a 81 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.211235" lon="-8.478849"><name>Agua Restaurante</name><desc>km 26.3 · a 767 m de la linea · A Venda</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.180667" lon="-8.308505"><name>Agua (pastilla) Río (cruce)</name><desc>km 41.6 · a 0 m de la linea · Rio Sado</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.170912" lon="-8.239498"><name>Agua (pastilla) Río (cruce)</name><desc>km 47.8 · a 0 m de la linea · Ribeira de Odivelas</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.163123" lon="-8.18286"><name>Agua (pastilla) Río (cruce)</name><desc>km 52.9 · a 0 m de la linea · Ribeira de Odivelas</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.162373" lon="-8.177514"><name>Agua (pastilla) Río (cruce)</name><desc>km 53.4 · a 0 m de la linea · Ribeira de Odivelas</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.165214" lon="-8.150101"><name>Agua (pastilla) Pozo</name><desc>km 55.7 · a 731 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.16401" lon="-8.145662"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 56.1 · a 668 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.108441" lon="-7.85464"><name>Agua Restaurante</name><desc>km 82.3 · a 893 m de la linea · D. Garfo</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.108753" lon="-7.854537"><name>Agua Bar / café</name><desc>km 82.3 · a 857 m de la linea · Nacional 18</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.104249" lon="-7.822845"><name>Agua (pastilla) Pozo</name><desc>km 85.1 · a 853 m de la linea · Poço do Estacal</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.097085" lon="-7.718074"><name>Agua (pastilla) Manantial</name><desc>km 94.3 · a 11 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.087622" lon="-7.653396"><name>Agua (pastilla) Río (cruce)</name><desc>km 100.2 · a 0 m de la linea · Rio Guadiana</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.022268" lon="-7.26351"><name>Agua (pastilla) Pozo</name><desc>km 135.6 · a 887 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.0216" lon="-7.26311"><name>Agua Fuente de agua potable</name><desc>km 135.7 · a 953 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.022543" lon="-7.260426"><name>Agua Bar / café</name><desc>km 135.9 · a 807 m de la linea · Café Central</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.023372" lon="-7.259894"><name>Agua Tienda</name><desc>km 135.9 · a 708 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.02366" lon="-7.257727"><name>Agua Fuente de agua potable</name><desc>km 136.1 · a 641 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.02284" lon="-7.257407"><name>Agua Restaurante</name><desc>km 136.2 · a 726 m de la linea · JJLB</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.026324" lon="-7.190595"><name>Agua (pastilla) Pozo</name><desc>km 141.8 · a 735 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<trk>
     <name>LineaRecta lat38.1435_ang-10.1</name>
     <trkseg>
       <trkpt lat="38.24452626419779" lon="-8.775130896585994">

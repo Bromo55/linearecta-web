@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
-  <trk>
+  <wpt lat="37.782908" lon="-8.799749"><name>Agua Restaurante</name><desc>km 0.2 · a 132 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.778185" lon="-8.564572"><name>Agua Bar / café</name><desc>km 21.5 · a 264 m de la linea · Café Snack Bar Rural</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.769511" lon="-8.560334"><name>Agua Bar / café</name><desc>km 21.9 · a 686 m de la linea · Café Rui</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.76951" lon="-8.560181"><name>Agua Tienda</name><desc>km 21.9 · a 686 m de la linea · Mini Mercado Rui</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.769254" lon="-8.32819"><name>Agua (pastilla) Río (cruce)</name><desc>km 42.6 · a 0 m de la linea · Rio Sado</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.761156" lon="-8.305945"><name>Agua Fuente de agua potable</name><desc>km 44.6 · a 844 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.761094" lon="-8.304444"><name>Agua Bar / café</name><desc>km 44.7 · a 846 m de la linea · Laranjinha</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.775236" lon="-8.235488"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 50.8 · a 942 m de la linea · Cemitério da Conceição</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.757819" lon="-8.181863"><name>Agua Bar / café</name><desc>km 55.5 · a 806 m de la linea · Café Central</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.756321" lon="-7.928559"><name>Agua (pastilla) Pozo</name><desc>km 77.9 · a 127 m de la linea · Nora da Herdade do Malaganito</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.748218" lon="-7.913837"><name>Agua Bar / café</name><desc>km 79.2 · a 974 m de la linea · Taberna do Joaquim</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.76071" lon="-7.814348"><name>Agua Bar / café</name><desc>km 87.9 · a 766 m de la linea · Café no Campo</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.748049" lon="-7.641619"><name>Agua (pastilla) Río (cruce)</name><desc>km 103.7 · a 0 m de la linea · Rio Guadiana</desc><sym>Drinking Water</sym></wpt>
+<trk>
     <name>LineaRecta lat37.7610_ang-2.15</name>
     <trkseg>
       <trkpt lat="37.78184856219562" lon="-8.801558009476432">

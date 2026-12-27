@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
-  <trk>
+  <wpt lat="37.791668" lon="-8.801568"><name>Agua (pastilla) Manantial</name><desc>km 0.0 · a 76 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.782908" lon="-8.799749"><name>Agua Restaurante</name><desc>km 0.2 · a 890 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.788371" lon="-8.685919"><name>Agua Fuente de agua potable</name><desc>km 10.4 · a 158 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.794799" lon="-8.669542"><name>Agua Restaurante</name><desc>km 11.8 · a 936 m de la linea · O Pereira</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.792627" lon="-8.667795"><name>Agua Bar / café</name><desc>km 12.0 · a 702 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.778185" lon="-8.564572"><name>Agua Bar / café</name><desc>km 21.2 · a 487 m de la linea · Café Snack Bar Rural</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.773835" lon="-8.331719"><name>Agua (pastilla) Río (cruce)</name><desc>km 41.8 · a 0 m de la linea · Rio Sado</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.775236" lon="-8.235488"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 50.3 · a 571 m de la linea · Cemitério da Conceição</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.756321" lon="-7.928559"><name>Agua (pastilla) Pozo</name><desc>km 77.5 · a 143 m de la linea · Nora da Herdade do Malaganito</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.748218" lon="-7.913837"><name>Agua Bar / café</name><desc>km 78.8 · a 973 m de la linea · Taberna do Joaquim</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.76071" lon="-7.814348"><name>Agua Bar / café</name><desc>km 87.5 · a 881 m de la linea · Café no Campo</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.745123" lon="-7.63849"><name>Agua (pastilla) Río (cruce)</name><desc>km 103.4 · a 0 m de la linea · Rio Guadiana</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.735639" lon="-7.427229"><name>Agua (pastilla) Río (cruce)</name><desc>km 123.0 · a 0 m de la linea · Río Chanza / Rio Chança</desc><sym>Drinking Water</sym></wpt>
+<trk>
     <name>LineaRecta lat37.7624_ang-2.9</name>
     <trkseg>
       <trkpt lat="37.791027377458505" lon="-8.801260032905523">

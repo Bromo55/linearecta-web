@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
-  <trk>
+  <wpt lat="37.791668" lon="-8.801568"><name>Agua (pastilla) Manantial</name><desc>km 0.1 · a 654 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.802" lon="-8.775602"><name>Agua Restaurante</name><desc>km 2.2 · a 583 m de la linea · O Amândio</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.804374" lon="-8.769508"><name>Agua Restaurante</name><desc>km 2.8 · a 872 m de la linea · Pôr-do-Sol</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.788371" lon="-8.685919"><name>Agua Fuente de agua potable</name><desc>km 10.5 · a 538 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.796859" lon="-8.674199"><name>Agua Gasolinera</name><desc>km 11.5 · a 430 m de la linea · Carlos Baltazar</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.798776" lon="-8.675407"><name>Agua Fuente de agua potable</name><desc>km 11.5 · a 648 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.798919" lon="-8.675451"><name>Agua Bar / café</name><desc>km 11.5 · a 664 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.800379" lon="-8.673062"><name>Agua Restaurante</name><desc>km 11.6 · a 825 m de la linea · O Passarinho</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.798972" lon="-8.672595"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 11.6 · a 672 m de la linea · Cemitério de Cercal do Alentejo</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799595" lon="-8.672113"><name>Agua Tienda</name><desc>km 11.6 · a 746 m de la linea · Litoral</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.800413" lon="-8.6723"><name>Agua (pastilla) Fuente (potabilidad desconocida)</name><desc>km 11.6 · a 834 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799856" lon="-8.669943"><name>Agua Restaurante</name><desc>km 11.9 · a 796 m de la linea · Klandestinos</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799462" lon="-8.669191"><name>Agua Bar / café</name><desc>km 11.9 · a 756 m de la linea · Vinyl bar</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799379" lon="-8.66744"><name>Agua (pastilla) Fuente (potabilidad desconocida)</name><desc>km 12.0 · a 760 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799401" lon="-8.66455"><name>Agua Gasolinera</name><desc>km 12.4 · a 779 m de la linea · BP</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.778892" lon="-8.338743"><name>Agua (pastilla) Río (cruce)</name><desc>km 41.3 · a 0 m de la linea · Rio Sado</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.775236" lon="-8.235488"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 50.5 · a 83 m de la linea · Cemitério da Conceição</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.772275" lon="-8.019309"><name>Agua Restaurante</name><desc>km 69.5 · a 819 m de la linea · O Celeiro</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.770988" lon="-8.015296"><name>Agua Bar / café</name><desc>km 69.9 · a 696 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.772013" lon="-8.007378"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 70.6 · a 850 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.756321" lon="-7.928559"><name>Agua (pastilla) Pozo</name><desc>km 77.6 · a 509 m de la linea · Nora da Herdade do Malaganito</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.76071" lon="-7.814348"><name>Agua Bar / café</name><desc>km 87.7 · a 587 m de la linea · Café no Campo</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.747139" lon="-7.640646"><name>Agua (pastilla) Río (cruce)</name><desc>km 103.6 · a 0 m de la linea · Rio Guadiana</desc><sym>Drinking Water</sym></wpt>
+<trk>
     <name>LineaRecta lat37.7660_ang-3.2</name>
     <trkseg>
       <trkpt lat="37.797860011319095" lon="-8.800891029242944">

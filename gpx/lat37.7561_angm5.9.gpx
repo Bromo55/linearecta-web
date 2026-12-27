@@ -1,6 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
-  <trk>
+  <wpt lat="37.804041" lon="-8.684872"><name>Agua (pastilla) Pozo</name><desc>km 10.0 · a 370 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.798776" lon="-8.675407"><name>Agua Fuente de agua potable</name><desc>km 11.0 · a 847 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.798919" lon="-8.675451"><name>Agua Bar / café</name><desc>km 11.0 · a 832 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.798972" lon="-8.672595"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 11.0 · a 807 m de la linea · Cemitério de Cercal do Alentejo</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799595" lon="-8.672113"><name>Agua Tienda</name><desc>km 11.0 · a 743 m de la linea · Litoral</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799928" lon="-8.671925"><name>Agua Restaurante</name><desc>km 11.0 · a 710 m de la linea · Cantinho Da Bete</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.800413" lon="-8.6723"><name>Agua (pastilla) Fuente (potabilidad desconocida)</name><desc>km 11.0 · a 651 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799856" lon="-8.669943"><name>Agua Restaurante</name><desc>km 11.4 · a 721 m de la linea · Klandestinos</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799462" lon="-8.669191"><name>Agua Bar / café</name><desc>km 11.5 · a 750 m de la linea · Vinyl bar</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799379" lon="-8.66744"><name>Agua (pastilla) Fuente (potabilidad desconocida)</name><desc>km 11.6 · a 736 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799401" lon="-8.66455"><name>Agua Gasolinera</name><desc>km 11.9 · a 709 m de la linea · BP</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.78014" lon="-8.340371"><name>Agua (pastilla) Río (cruce)</name><desc>km 40.6 · a 0 m de la linea · Rio Sado</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.775236" lon="-8.235488"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 49.9 · a 380 m de la linea · Cemitério da Conceição</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.748218" lon="-7.913837"><name>Agua Bar / café</name><desc>km 78.5 · a 328 m de la linea · Taberna do Joaquim</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.719813" lon="-7.706807"><name>Agua Fuente de agua potable</name><desc>km 97.0 · a 868 m de la linea · Laundry tap</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.718643" lon="-7.705028"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 97.2 · a 980 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.721614" lon="-7.636398"><name>Agua (pastilla) Río (cruce)</name><desc>km 103.3 · a 0 m de la linea · Rio Guadiana</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.711532" lon="-7.60719"><name>Agua Fuente de agua potable</name><desc>km 106.2 · a 818 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.713728" lon="-7.598865"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 107.0 · a 487 m de la linea · Cemitério de Corte Sines</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.702228" lon="-7.480419"><name>Agua Bar / café</name><desc>km 117.6 · a 620 m de la linea · Café do Altinho</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.702614" lon="-7.477134"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 117.9 · a 568 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.704752" lon="-7.43981"><name>Agua (pastilla) Río (cruce)</name><desc>km 121.2 · a 0 m de la linea · Río Chanza / Rio Chança</desc><sym>Drinking Water</sym></wpt>
+<trk>
     <name>LineaRecta lat37.7561_ang-5.9</name>
     <trkseg>
       <trkpt lat="37.8160117905825" lon="-8.793632450948737">

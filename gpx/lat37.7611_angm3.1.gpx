@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
-  <trk>
+  <wpt lat="37.791668" lon="-8.801568"><name>Agua (pastilla) Manantial</name><desc>km 0.0 · a 10 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.782908" lon="-8.799749"><name>Agua Restaurante</name><desc>km 0.2 · a 973 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.788371" lon="-8.685919"><name>Agua Fuente de agua potable</name><desc>km 10.4 · a 105 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.794799" lon="-8.669542"><name>Agua Restaurante</name><desc>km 11.8 · a 892 m de la linea · O Pereira</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.792627" lon="-8.667795"><name>Agua Bar / café</name><desc>km 12.0 · a 659 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.778185" lon="-8.564572"><name>Agua Bar / café</name><desc>km 21.2 · a 497 m de la linea · Café Snack Bar Rural</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.773322" lon="-8.3315"><name>Agua (pastilla) Río (cruce)</name><desc>km 41.8 · a 0 m de la linea · Rio Sado</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.775236" lon="-8.235488"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 50.3 · a 661 m de la linea · Cemitério da Conceição</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.756321" lon="-7.928559"><name>Agua (pastilla) Pozo</name><desc>km 77.5 · a 42 m de la linea · Nora da Herdade do Malaganito</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.747782" lon="-7.913443"><name>Agua Bar / café</name><desc>km 79.0 · a 830 m de la linea · Snack-Bar Nossa Senhora de Aracelis</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.74251" lon="-7.635695"><name>Agua (pastilla) Río (cruce)</name><desc>km 103.8 · a 0 m de la linea · Rio Guadiana</desc><sym>Drinking Water</sym></wpt>
+<trk>
     <name>LineaRecta lat37.7611_ang-3.1</name>
     <trkseg>
       <trkpt lat="37.79175223851705" lon="-8.801668124640596">

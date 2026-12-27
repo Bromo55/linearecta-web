@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
-  <trk>
+  <wpt lat="37.833561" lon="-8.797084"><name>Agua (pastilla) Pozo</name><desc>km 0.0 · a 886 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.828797" lon="-8.790686"><name>Agua Restaurante</name><desc>km 0.1 · a 274 m de la linea · A Ilha</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.815422" lon="-8.610565"><name>Agua Bar / café</name><desc>km 16.2 · a 416 m de la linea · Café Stop</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.812432" lon="-8.534156"><name>Agua (pastilla) Pozo</name><desc>km 23.1 · a 766 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.790025" lon="-8.349544"><name>Agua (pastilla) Río (cruce)</name><desc>km 39.6 · a 0 m de la linea · Rio Sado</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.775236" lon="-8.235488"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 49.8 · a 554 m de la linea · Cemitério da Conceição</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.756321" lon="-7.928559"><name>Agua (pastilla) Pozo</name><desc>km 76.9 · a 289 m de la linea · Nora da Herdade do Malaganito</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.748218" lon="-7.913837"><name>Agua Bar / café</name><desc>km 78.3 · a 457 m de la linea · Taberna do Joaquim</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.726986" lon="-7.632805"><name>Agua (pastilla) Río (cruce)</name><desc>km 103.5 · a 0 m de la linea · Rio Guadiana</desc><sym>Drinking Water</sym></wpt>
+<trk>
     <name>LineaRecta lat37.7638_ang-6.2</name>
     <trkseg>
       <trkpt lat="37.82652526957118" lon="-8.792336822736665">

@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
-  <trk>
+  <wpt lat="37.828797" lon="-8.790686"><name>Agua Restaurante</name><desc>km 0.1 · a 436 m de la linea · A Ilha</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.815422" lon="-8.610565"><name>Agua Bar / café</name><desc>km 16.2 · a 386 m de la linea · Café Stop</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.812432" lon="-8.534156"><name>Agua (pastilla) Pozo</name><desc>km 23.0 · a 639 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.793104" lon="-8.355321"><name>Agua (pastilla) Río (cruce)</name><desc>km 39.0 · a 0 m de la linea · Rio Sado</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.775236" lon="-8.235488"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 49.8 · a 991 m de la linea · Cemitério da Conceição</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.772275" lon="-8.019309"><name>Agua Restaurante</name><desc>km 68.8 · a 509 m de la linea · O Celeiro</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.770988" lon="-8.015296"><name>Agua Bar / café</name><desc>km 69.1 · a 401 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.772013" lon="-8.007378"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 69.8 · a 582 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.756321" lon="-7.928559"><name>Agua (pastilla) Pozo</name><desc>km 76.9 · a 474 m de la linea · Nora da Herdade do Malaganito</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.737401" lon="-7.6333"><name>Agua (pastilla) Río (cruce)</name><desc>km 103.4 · a 0 m de la linea · Rio Guadiana</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.720611" lon="-7.431285"><name>Agua (pastilla) Río (cruce)</name><desc>km 122.4 · a 0 m de la linea · Río Chanza / Rio Chança</desc><sym>Drinking Water</sym></wpt>
+<trk>
     <name>LineaRecta lat37.7696_ang-5.5</name>
     <trkseg>
       <trkpt lat="37.824725709572846" lon="-8.791998290540636">

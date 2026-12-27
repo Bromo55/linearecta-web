@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
-  <trk>
+  <wpt lat="37.833561" lon="-8.797084"><name>Agua (pastilla) Pozo</name><desc>km 0.0 · a 506 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.828797" lon="-8.790686"><name>Agua Restaurante</name><desc>km 0.2 · a 212 m de la linea · A Ilha</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.833604" lon="-8.762356"><name>Agua Restaurante</name><desc>km 2.6 · a 582 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.833185" lon="-8.737202"><name>Agua Fuente de agua potable</name><desc>km 4.8 · a 770 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.815422" lon="-8.610565"><name>Agua Bar / café</name><desc>km 16.2 · a 14 m de la linea · Café Stop</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.812432" lon="-8.534156"><name>Agua (pastilla) Pozo</name><desc>km 23.1 · a 370 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.813272" lon="-8.497987"><name>Agua Gasolinera</name><desc>km 26.2 · a 830 m de la linea · Flor de Campilhas</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.813166" lon="-8.49752"><name>Agua (pastilla) Grifo (potabilidad desconocida)</name><desc>km 26.2 · a 822 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.793231" lon="-8.355404"><name>Agua (pastilla) Río (cruce)</name><desc>km 39.0 · a 0 m de la linea · Rio Sado</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.775236" lon="-8.235488"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 49.8 · a 827 m de la linea · Cemitério da Conceição</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.772275" lon="-8.019309"><name>Agua Restaurante</name><desc>km 68.7 · a 988 m de la linea · O Celeiro</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.770988" lon="-8.015296"><name>Agua Bar / café</name><desc>km 69.1 · a 886 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.756321" lon="-7.928559"><name>Agua (pastilla) Pozo</name><desc>km 77.0 · a 140 m de la linea · Nora da Herdade do Malaganito</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.747782" lon="-7.913443"><name>Agua Bar / café</name><desc>km 78.2 · a 645 m de la linea · Snack-Bar Nossa Senhora de Aracelis</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.727641" lon="-7.632519"><name>Agua (pastilla) Río (cruce)</name><desc>km 103.6 · a 0 m de la linea · Rio Guadiana</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.709107" lon="-7.439409"><name>Agua (pastilla) Río (cruce)</name><desc>km 121.0 · a 0 m de la linea · Río Chanza / Rio Chança</desc><sym>Drinking Water</sym></wpt>
+<trk>
     <name>LineaRecta lat37.7656_ang-6.45</name>
     <trkseg>
       <trkpt lat="37.83094858957482" lon="-8.792371004035248">

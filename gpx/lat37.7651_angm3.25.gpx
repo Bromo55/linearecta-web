@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
-  <trk>
+  <wpt lat="37.791668" lon="-8.801568"><name>Agua (pastilla) Manantial</name><desc>km 0.1 · a 608 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.802" lon="-8.775602"><name>Agua Restaurante</name><desc>km 2.3 · a 627 m de la linea · O Amândio</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.804374" lon="-8.769508"><name>Agua Restaurante</name><desc>km 2.8 · a 916 m de la linea · Pôr-do-Sol</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.788371" lon="-8.685919"><name>Agua Fuente de agua potable</name><desc>km 10.6 · a 477 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.798776" lon="-8.675407"><name>Agua Fuente de agua potable</name><desc>km 11.4 · a 689 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.798919" lon="-8.675451"><name>Agua Bar / café</name><desc>km 11.4 · a 704 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.796859" lon="-8.674199"><name>Agua Gasolinera</name><desc>km 11.6 · a 481 m de la linea · Carlos Baltazar</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.798972" lon="-8.672595"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 11.6 · a 734 m de la linea · Cemitério de Cercal do Alentejo</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799595" lon="-8.672113"><name>Agua Tienda</name><desc>km 11.6 · a 812 m de la linea · Litoral</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799928" lon="-8.671925"><name>Agua Restaurante</name><desc>km 11.6 · a 852 m de la linea · Cantinho Da Bete</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.800413" lon="-8.6723"><name>Agua (pastilla) Fuente (potabilidad desconocida)</name><desc>km 11.6 · a 896 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799991" lon="-8.67093"><name>Agua Fuente de agua potable</name><desc>km 11.9 · a 868 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799856" lon="-8.669943"><name>Agua Restaurante</name><desc>km 12.0 · a 858 m de la linea · Klandestinos</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799462" lon="-8.669191"><name>Agua Bar / café</name><desc>km 12.0 · a 817 m de la linea · Vinyl bar</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799379" lon="-8.66744"><name>Agua (pastilla) Fuente (potabilidad desconocida)</name><desc>km 12.2 · a 816 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.799401" lon="-8.66455"><name>Agua Gasolinera</name><desc>km 12.5 · a 832 m de la linea · BP</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.778193" lon="-8.337693"><name>Agua (pastilla) Río (cruce)</name><desc>km 41.5 · a 0 m de la linea · Rio Sado</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.775236" lon="-8.235488"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 50.6 · a 168 m de la linea · Cemitério da Conceição</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.772275" lon="-8.019309"><name>Agua Restaurante</name><desc>km 69.6 · a 921 m de la linea · O Celeiro</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.770988" lon="-8.015296"><name>Agua Bar / café</name><desc>km 70.0 · a 799 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.772013" lon="-8.007378"><name>Agua (pastilla) Cementerio (suele tener grifo)</name><desc>km 70.7 · a 953 m de la linea</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.756321" lon="-7.928559"><name>Agua (pastilla) Pozo</name><desc>km 77.7 · a 385 m de la linea · Nora da Herdade do Malaganito</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.76071" lon="-7.814348"><name>Agua Bar / café</name><desc>km 87.8 · a 705 m de la linea · Café no Campo</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="37.745679" lon="-7.639084"><name>Agua (pastilla) Río (cruce)</name><desc>km 103.5 · a 0 m de la linea · Rio Guadiana</desc><sym>Drinking Water</sym></wpt>
+<trk>
     <name>LineaRecta lat37.7651_ang-3.25</name>
     <trkseg>
       <trkpt lat="37.7973706868466" lon="-8.801496780764992">

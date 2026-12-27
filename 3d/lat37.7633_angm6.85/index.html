@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorrido 3D · LineaRecta</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b9cfe0; font: 13px system-ui, "Segoe UI", sans-serif; color: #f2f0e8; }
+  canvas { display: block; touch-action: none; }
+  .box { position: fixed; background: rgba(20,26,22,.82); border-radius: 8px; padding: 8px 12px; }
+  #hud { top: 10px; left: 10px; min-width: 250px; max-width: 330px; }
+  #hud b { font-size: 20px; }
+  #hud div { margin-top: 3px; }
+  #ctl { top: 10px; right: 10px; width: 250px; display: flex; flex-direction: column; gap: 6px; }
+  button, select, input, a.b { font: inherit; color: inherit; background: #2f3a33; border: 1px solid #56655b; border-radius: 6px; padding: 5px 8px; text-decoration: none; }
+  button:hover, a.b:hover { background: #3d4b42; }
+  :focus-visible { outline: 2px solid #5aa9e6; outline-offset: 2px; }
+  label { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+  #info { left: 50%; bottom: 120px; transform: translateX(-50%); max-width: min(520px, 90vw); text-align: center; }
+  #profile { position: fixed; left: 10px; right: 10px; bottom: 26px; width: calc(100% - 20px); height: 80px; background: rgba(20,26,22,.82); border-radius: 8px; cursor: pointer; }
+  #attrib { position: fixed; left: 10px; right: 10px; bottom: 6px; font-size: 11px; text-shadow: 0 0 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div class="box" id="hud" role="status">Cargando…</div>
+<div class="box" id="ctl">
+  <a class="b" id="back" href="#">← Página de la línea</a>
+  <button id="mode" type="button">Modo: seguir la línea (M)</button>
+  <button id="auto" type="button" aria-pressed="false">Auto-caminar (espacio)</button>
+  <label>Velocidad <input id="speed" type="range" min="1" max="40" value="5"><span id="speedv"></span></label>
+  <label>Ir al km <input id="km" type="number" step="0.1" style="width:80px"><button id="go" type="button">Ir</button></label>
+  <select id="jump" aria-label="Saltar a una incidencia o punto de agua"></select>
+  <small>Clic en la escena: mirar con el ratón (Esc sale). W/S o ↑/↓ avanzar, A/D de lado (modo libre), Shift rápido.</small>
+</div>
+<div class="box" id="info" hidden></div>
+<canvas id="profile" aria-label="Perfil de elevación; clic para saltar"></canvas>
+<div id="attrib"></div>
+
+<script type="module">
+import * as THREE from "three";
+
+const $ = (s) => document.querySelector(s);
+const M = await (await fetch("manifest.json", { cache: "no-cache" })).json();
+const P = M.path;                       // [x, y, z, km, e, s, clase, superficie]
+const CELL = M.cell;
+const kmMin = M.tramos[0].km0, kmMax = M.tramos.at(-1).km1 - 0.005;   // en km1 justo empieza el tramo siguiente
+$("#back").href = M.page;
+$("#attrib").textContent = M.attrib.join(" · ");
+document.title = `3D · ${M.title}`;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight);
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const SKY = 0xb9cfe0;
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 250, 900);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.2, 1500);
+camera.rotation.order = "YXZ";
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 2.4));
+const sun = new THREE.DirectionalLight(0xfff2dd, 1.1);
+sun.position.set(0.5, 1, 0.3);
+scene.add(sun);
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  drawProfile();
+});
+
+/* ---------- camino ---------- */
+function at(km) {                        // punto interpolado del camino
+  let a = 0, b = P.length - 1;
+  while (b - a > 1) { const m = (a + b) >> 1; (P[m][3] <= km ? a = m : b = m); }
+  const p = P[a], q = P[b], f = Math.min(1, Math.max(0, (km - p[3]) / ((q[3] - p[3]) || 1)));
+  return { x: p[0] + (q[0] - p[0]) * f, y: p[1] + (q[1] - p[1]) * f, z: p[2] + (q[2] - p[2]) * f,
+           s: q[5], c: f < 0.5 ? p[6] : q[6], r: f < 0.5 ? p[7] : q[7] };
+}
+const heading = (km) => {                // yaw de la camara mirando hacia delante
+  const a = at(Math.max(kmMin, Math.min(km, kmMax - 0.03))), b = at(Math.max(kmMin, Math.min(km, kmMax - 0.03)) + 0.03);
+  return Math.atan2(-(b.x - a.x), -(b.z - a.z));
+};
+function nearestOnPath(x, z, km) {       // proyeccion sobre el camino cerca de km
+  let best = null;
+  for (let i = 0; i < P.length - 1; i++) {
+    const p = P[i], q = P[i + 1];
+    if (q[3] < km - 0.3 || p[3] > km + 0.3) continue;
+    const dx = q[0] - p[0], dz = q[2] - p[2];
+    const f = Math.min(1, Math.max(0, ((x - p[0]) * dx + (z - p[2]) * dz) / ((dx * dx + dz * dz) || 1)));
+    const px = p[0] + dx * f, pz = p[2] + dz * f, d = Math.hypot(x - px, z - pz);
+    if (!best || d < best.d) best = { d, px, pz, km: p[3] + (q[3] - p[3]) * f };
+  }
+  return best;
+}
+
+/* ---------- tramos ---------- */
+const loaded = new Map();                // k -> {group, heights, mask, t}
+const loading = new Set();
+const loader = new THREE.TextureLoader();
+const crownGeo = new THREE.IcosahedronGeometry(1, 1);
+const trunkGeo = new THREE.CylinderGeometry(0.6, 1, 1, 6).translate(0, 0.5, 0);
+const mat = (color, extra) => new THREE.MeshLambertMaterial({ color, ...extra });
+const crownMat = mat(0xffffff, { flatShading: true }), trunkMat = mat(0x6b4f38);
+const RIBBON = {
+  motorway: 0x4a4a4e, major_road: 0x55555a, minor_road: 0x6d6a66, track: 0xc9a878, path: 0xd8bd90,
+  railway: 0x5b4a3c, river: 0x2f6f9f, canal: 0x3a7ca8, stream: 0x4a90bd, ditch: 0x6a9bb5,
+  fence: 0x4d463c, wall: 0x9c9488, hedge: 0x4f6b35,
+};
+const ribbonMats = Object.fromEntries(Object.entries(RIBBON).map(([k, c]) =>
+  [k, mat(c, { side: THREE.DoubleSide, transparent: k === "fence", opacity: k === "fence" ? 0.75 : 1,
+               polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })]));
+const wallMat = mat(0xe8e2d4, { side: THREE.DoubleSide }), touchMat = mat(0xd98a6a, { side: THREE.DoubleSide }), roofMat = mat(0xa5523a);
+
+function geom(pos, index, uv) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  if (uv) g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
+function ribbon(r) {
+  const p = r.p, pos = [], idx = [], n = p.length / 3;
+  for (let i = 0; i < n; i++) {
+    const x = p[3 * i], y = p[3 * i + 1], z = p[3 * i + 2];
+    if (r.cat === "barrera") pos.push(x, y, z, x, y + r.h, z);
+    else {
+      const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
+      let dx = p[3 * b] - p[3 * a], dz = p[3 * b + 2] - p[3 * a + 2];
+      const l = Math.hypot(dx, dz) || 1, ox = -dz / l * r.w / 2, oz = dx / l * r.w / 2;
+      const lift = r.cat === "tren" ? 0.25 : 0.12;
+      pos.push(x + ox, y + lift, z + oz, x - ox, y + lift, z - oz);
+    }
+    if (i) { const j = 2 * i; idx.push(j - 2, j - 1, j, j - 1, j + 1, j); }
+  }
+  return new THREE.Mesh(geom(pos, idx), ribbonMats[r.k] || ribbonMats.track);
+}
+
+function building(b) {
+  const pts = [];
+  for (let i = 0; i < b.p.length; i += 2) pts.push(new THREE.Vector2(b.p[i], b.p[i + 1]));
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: b.h, bevelEnabled: false });
+  g.rotateX(Math.PI / 2);                // (x, y, depth) -> (x, -depth, z)
+  g.translate(0, b.y + b.h, 0);
+  return new THREE.Mesh(g, [roofMat, b.touch ? touchMat : wallMat]);
+}
+
+function trees(t) {
+  const n = t.length / 4, m = new THREE.Matrix4(), c = new THREE.Color(), q = new THREE.Quaternion();
+  const crowns = new THREE.InstancedMesh(crownGeo, crownMat, n), trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, n);
+  for (let i = 0; i < n; i++) {
+    const [x, y, z, r] = t.slice(4 * i, 4 * i + 4);
+    const shrub = r < 1.5, trunk = shrub ? 0 : 1.2 + r * 0.45, ry = shrub ? r * 0.8 : r * 0.75;
+    q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, i * 2.4);
+    m.compose(new THREE.Vector3(x, y + trunk + ry * 0.7, z), q, new THREE.Vector3(r, ry, r));
+    crowns.setMatrixAt(i, m);
+    crowns.setColorAt(i, c.setHSL(0.23 + (i % 7) * 0.008, 0.32, 0.18 + (i % 5) * 0.015));
+    m.compose(new THREE.Vector3(x, y - 0.2, z), q, new THREE.Vector3(r * 0.14, trunk + 0.4, r * 0.14));
+    trunks.setMatrixAt(i, m);
+  }
+  return [crowns, trunks];
+}
+
+async function loadTramo(t) {
+  loading.add(t.k);
+  try {
+    const get = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r; };
+    const [bin, data, tex] = await Promise.all([
+      get(`${t.k}.bin`).then((r) => r.arrayBuffer()), get(`${t.k}.json`).then((r) => r.json()), loader.loadAsync(`${t.k}.jpg`)]);
+    const { nx, ny, x0, z0 } = t;
+    const heights = new Float32Array(bin, 0, nx * ny), mask = new Uint8Array(bin, nx * ny * 4);
+    const pos = new Float32Array(nx * ny * 3), uv = new Float32Array(nx * ny * 2), idx = [];
+    for (let j = 0, v = 0; j < ny; j++) for (let i = 0; i < nx; i++, v++) {
+      pos.set([x0 + i * CELL, heights[v], z0 + j * CELL], 3 * v);
+      uv.set([i / (nx - 1), 1 - j / (ny - 1)], 2 * v);
+    }
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      if (!mask[j * (nx - 1) + i]) continue;
+      const a = j * nx + i;
+      idx.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1);
+    }
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const group = new THREE.Group();
+    group.add(new THREE.Mesh(geom(pos, idx, uv), mat(0xffffff, { map: tex })));
+    data.ribbons.forEach((r) => group.add(ribbon(r)));
+    data.buildings.forEach((b) => group.add(building(b)));
+    if (data.trees.length) group.add(...trees(data.trees));
+    scene.add(group);
+    loaded.set(t.k, { group, heights, mask, t });
+  } catch (e) {
+    console.error(e);
+    $("#info").hidden = false;
+    $("#info").textContent = `No se pudo cargar el tramo ${t.km0} km (${e.message})`;
+    await new Promise((r) => setTimeout(r, 5000));
+  } finally {
+    loading.delete(t.k);
+  }
+}
+
+function unload(k) {
+  const { group } = loaded.get(k);
+  scene.remove(group);
+  group.traverse((o) => {
+    if (o.isInstancedMesh) o.dispose();                    // geometria y material compartidos
+    else if (o.isMesh) {
+      o.geometry.dispose();
+      if (o.material.map) { o.material.map.dispose(); o.material.dispose(); }
+    }
+  });
+  loaded.delete(k);
+}
+
+function updateTramos(km) {
+  const k = Math.floor(Math.min(km, kmMax - 1e-4) / 0.5);
+  for (const t of M.tramos)
+    if (Math.abs(t.k - k) <= 2 && !loaded.has(t.k) && !loading.has(t.k)) loadTramo(t);
+  for (const key of [...loaded.keys()]) if (Math.abs(key - k) > 2) unload(key);
+}
+
+function ground(x, z) {
+  for (const { t, heights, mask } of loaded.values()) {
+    const u = (x - t.x0) / CELL, v = (z - t.z0) / CELL, i = Math.floor(u), j = Math.floor(v);
+    if (i < 0 || j < 0 || i >= t.nx - 1 || j >= t.ny - 1 || !mask[j * (t.nx - 1) + i]) continue;
+    const fx = u - i, fz = v - j, a = j * t.nx + i;
+    const h00 = heights[a], h10 = heights[a + 1], h01 = heights[a + t.nx], h11 = heights[a + t.nx + 1];
+    return fx + fz <= 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fz
+                        : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fz);
+  }
+  return null;
+}
+
+/* ---------- laminas de agua y puntos de informacion ---------- */
+for (const l of M.lakes) {
+  const pts = [];
+  for (let i = 0; i < l.p.length; i += 2) pts.push(new THREE.Vector2(l.p[i], l.p[i + 1]));
+  const g = new THREE.ShapeGeometry(new THREE.Shape(pts)).rotateX(Math.PI / 2).translate(0, l.y, 0);
+  scene.add(new THREE.Mesh(g, mat(0x2f6f9f, { side: THREE.DoubleSide, transparent: true, opacity: 0.85 })));
+}
+
+const COLORS = { incidencia: "#e07b2e", agua: "#1f78b4", etapa: "#8e44ad", km: "#2f3a33" };
+function sprite(item) {
+  const cv = document.createElement("canvas"), c = cv.getContext("2d");
+  const text = item.title.length > 38 ? item.title.slice(0, 37) + "…" : item.title;
+  c.font = "600 30px system-ui";
+  cv.width = Math.ceil(c.measureText(text).width) + 28; cv.height = 48;
+  c.fillStyle = COLORS[item.kind]; c.fillRect(0, 0, cv.width, cv.height);
+  c.font = "600 30px system-ui"; c.fillStyle = "#fff"; c.textBaseline = "middle"; c.fillText(text, 14, 25);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
+  s.scale.set(cv.width / 48, 1, 1);
+  return s;
+}
+const poleGeo = new THREE.CylinderGeometry(0.06, 0.06, 1, 5).translate(0, 0.5, 0);
+const poleMats = Object.fromEntries(Object.entries(COLORS).map(([k, c]) => [k, new THREE.MeshBasicMaterial({ color: c })]));
+const marks = new Map();                 // indice de info -> objeto (solo los cercanos)
+function updateMarks() {
+  M.info.forEach((it, i) => {
+    const near = Math.hypot(it.x - camera.position.x, it.z - camera.position.z) < 250;
+    if (near && !marks.has(i)) {
+      const g = new THREE.Group(), h = { km: 2.2, agua: 3.4, incidencia: 4.4, etapa: 5.6 }[it.kind];
+      const s = sprite(it), pole = new THREE.Mesh(poleGeo, poleMats[it.kind]);
+      pole.scale.y = h; s.position.y = h + 0.4;
+      g.add(pole, s);
+      g.position.set(it.x, ground(it.x, it.z) ?? it.y, it.z);
+      scene.add(g);
+      marks.set(i, g);
+    } else if (near) {
+      const y = ground(marks.get(i).position.x, marks.get(i).position.z);
+      if (y !== null) marks.get(i).position.y = y;
+    } else if (marks.has(i)) {
+      const g = marks.get(i), s = g.children[1];
+      scene.remove(g); s.material.map.dispose(); s.material.dispose(); marks.delete(i);
+    }
+  });
+}
+
+/* ---------- estado y controles ---------- */
+const params = new URLSearchParams(location.search);
+let km = Math.min(kmMax, Math.max(kmMin, parseFloat(params.get("km")) || kmMin));
+let free = false, auto = false, yaw = 0, pitch = -0.08, pos = { ...at(km) };
+const keys = new Set();
+
+function goTo(k) {
+  km = Math.min(kmMax, Math.max(kmMin, k));
+  pos = { ...at(km) };
+  yaw = free ? heading(km) : 0;
+}
+function setMode(f) {
+  free = f;
+  if (free) yaw += heading(km);
+  else { const n = nearestOnPath(pos.x, pos.z, km); km = n.km; pos = { ...at(km) }; yaw -= heading(km); }
+  $("#mode").textContent = `Modo: ${free ? "libre en el corredor ±30 m" : "seguir la línea"} (M)`;
+}
+function setAuto(a) { auto = a; $("#auto").setAttribute("aria-pressed", a); $("#auto").textContent = `${a ? "Parar" : "Auto-caminar"} (espacio)`; }
+$("#mode").onclick = () => setMode(!free);
+$("#auto").onclick = () => setAuto(!auto);
+$("#go").onclick = () => { const v = parseFloat($("#km").value); if (Number.isFinite(v)) goTo(v); };
+$("#km").onkeydown = (e) => { if (e.key === "Enter") $("#go").click(); };
+$("#km").min = kmMin; $("#km").max = kmMax; $("#km").placeholder = `${kmMin}–${kmMax.toFixed(0)}`;
+const jumps = M.info.map((it, i) => [it, i]).filter(([it]) => it.kind !== "km").sort((a, b) => a[0].km - b[0].km);
+$("#jump").add(new Option("Saltar a…", ""));
+jumps.forEach(([it, i]) => $("#jump").add(new Option(`km ${it.km.toFixed(2)} · ${it.title}`, i)));
+$("#jump").onchange = (e) => { if (e.target.value !== "") goTo(M.info[e.target.value].km - 0.012); e.target.value = ""; e.target.blur(); };
+
+addEventListener("keydown", (e) => {
+  if (e.target.matches("input, select") || (e.code === "Space" && e.target.matches("button, a"))) return;
+  if (e.code === "KeyM") setMode(!free);
+  else if (e.code === "Space") { e.preventDefault(); setAuto(!auto); }
+  else if (/^(Arrow|Key[WASD]|Shift)/.test(e.code)) { e.preventDefault(); keys.add(e.code); }
+});
+addEventListener("keyup", (e) => keys.delete(e.code));
+addEventListener("blur", () => keys.clear());
+const cv = renderer.domElement;
+const look = (dx, dy) => { yaw -= dx * 0.0025; pitch = Math.max(-1.4, Math.min(1.4, pitch - dy * 0.0025)); };
+let drag = null;
+cv.addEventListener("pointerdown", (e) => {
+  drag = [e.clientX, e.clientY];
+  if (e.pointerType === "mouse") cv.requestPointerLock?.()?.catch?.(() => {});
+});
+addEventListener("pointerup", () => drag = null);
+addEventListener("pointermove", (e) => {
+  if (document.pointerLockElement === cv) look(e.movementX, e.movementY);
+  else if (drag) { look(drag[0] - e.clientX, drag[1] - e.clientY); drag = [e.clientX, e.clientY]; }
+});
+
+/* ---------- perfil ---------- */
+const prof = $("#profile"), pc = prof.getContext("2d");
+const inRange = P.filter((p) => p[3] >= kmMin && p[3] <= kmMax);
+const eMin = Math.min(...inRange.map((p) => p[4])), eMax = Math.max(...inRange.map((p) => p[4]));
+const px = (k) => (k - kmMin) / (kmMax - kmMin) * prof.width;
+let base;
+function drawProfile() {
+  prof.width = prof.clientWidth; prof.height = prof.clientHeight;
+  pc.fillStyle = "#8fae8a";
+  pc.beginPath(); pc.moveTo(0, prof.height);
+  for (const p of inRange) pc.lineTo(px(p[3]), prof.height - 6 - (p[4] - eMin) / ((eMax - eMin) || 1) * (prof.height - 22));
+  pc.lineTo(prof.width, prof.height); pc.fill();
+  for (const [it] of jumps) { pc.fillStyle = COLORS[it.kind]; pc.fillRect(px(it.km) - 1, 0, 2, 8); }
+  pc.fillStyle = "#f2f0e8"; pc.font = "11px system-ui";
+  pc.fillText(`km ${kmMin}–${kmMax.toFixed(1)} · ${eMin.toFixed(0)}–${eMax.toFixed(0)} m`, 6, 20);
+  base = pc.getImageData(0, 0, prof.width, prof.height);
+}
+drawProfile();
+prof.onclick = (e) => goTo(kmMin + e.offsetX / prof.clientWidth * (kmMax - kmMin));
+
+/* ---------- HUD ---------- */
+const SURF = ["campo a través", "senda o pista", "carretera"];
+function line(text, big) { const d = document.createElement(big ? "b" : "div"); d.textContent = text; return d; }
+const dist = (k) => (k - km < 1 ? `${Math.round((k - km) * 1000)} m` : `${(k - km).toFixed(1)} km`);
+let fps = 0, frames = 0, since = performance.now();
+function hud() {
+  const p = at(km), h = ground(pos.x, pos.z);
+  const next = (kind) => jumps.find(([it]) => it.kind === kind && it.km > km + 0.002)?.[0];
+  const inc = next("incidencia"), water = next("agua");
+  $("#hud").replaceChildren(
+    line(`km ${km.toFixed(2)}`, true),
+    line(`Altitud ${h === null ? "…" : h.toFixed(0) + " m"} · pendiente ${p.s > 0 ? "+" : ""}${p.s.toFixed(1)} %`),
+    line(`${M.classes[p.c] || "Sin dato"} · ${SURF[p.r]}`),
+    line(inc ? `⚠ ${inc.title} en ${dist(inc.km)}` : "Sin más incidencias"),
+    line(water ? `💧 ${water.title} en ${dist(water.km)}` : "Sin más agua"),
+    line(`${fps} fps`));
+  const close = M.info.filter((it) => it.kind !== "km" && (Math.hypot(it.x - pos.x, it.z - pos.z) < 25 || Math.abs(it.km - km) < 0.02));
+  $("#info").hidden = !close.length;
+  $("#info").replaceChildren(...close.slice(0, 3).map((it) => line(`${it.title}${it.text ? " — " + it.text : ""}`)));
+  pc.putImageData(base, 0, 0);
+  pc.fillStyle = "#ff5a36"; pc.fillRect(px(km) - 1, 0, 3, prof.height);
+}
+
+/* ---------- bucle ---------- */
+const clock = new THREE.Clock();
+let slow = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  const fast = keys.has("ShiftLeft") || keys.has("ShiftRight") ? 5 : 1;
+  const v = +$("#speed").value * fast;
+  $("#speedv").textContent = `${$("#speed").value} m/s`;
+  const fwd = (keys.has("KeyW") || keys.has("ArrowUp") || auto ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+  const side = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+  if (!free) {
+    km = Math.min(kmMax, Math.max(kmMin, km + fwd * v * dt / 1000));
+    pos = { ...at(km) };
+  } else if (fwd || side) {
+    const x = pos.x + (-Math.sin(yaw) * fwd + Math.cos(yaw) * side) * v * dt;
+    const z = pos.z + (-Math.cos(yaw) * fwd - Math.sin(yaw) * side) * v * dt;
+    const n = nearestOnPath(x, z, km);
+    if (n) {
+      const f = n.d > 30 ? 30 / n.d : 1;           // no salir del corredor
+      pos = { x: n.px + (x - n.px) * f, y: pos.y, z: n.pz + (z - n.pz) * f };
+      km = Math.min(kmMax, Math.max(kmMin, n.km));
+    }
+  }
+  const h = ground(pos.x, pos.z);
+  camera.position.set(pos.x, (h ?? at(km).y) + 1.7, pos.z);
+  camera.rotation.set(pitch, free ? yaw : heading(km) + yaw, 0);
+  frames++;
+  slow -= dt;
+  const now = performance.now();
+  if (now - since > 1000) { fps = Math.round(frames * 1000 / (now - since)); frames = 0; since = now; }
+  if (slow <= 0) { slow = 0.2; updateTramos(km); updateMarks(); hud(); }
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

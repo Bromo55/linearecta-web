@@ -366,7 +366,11 @@ const latlngs = P.lat.map((la, i) => [la, P.lon[i]]);
 map.fitBounds(L.latLngBounds(latlngs), { padding: [30, 30] });
 
 const lineRenderer = L.svg({ padding: 0.5 });
-const gIdeal = L.polyline(DATA.ideal, { color: "#000", weight: 1.5, opacity: .45, dashArray: "6 6", interactive: false }).addTo(map);
+const gIdeal = L.polyline(DATA.ideal, { color: "#d81b60", weight: 1, opacity: .5, interactive: false }).addTo(map);
+// distancia (m) de un punto del camino a la recta inicio-fin: separacion sobre el circulo maximo (coincide con EPSG:3763 a <1 m)
+const distRecta = (() => { const r = Math.PI / 180, v = (la, lo) => [Math.cos(la * r) * Math.cos(lo * r), Math.cos(la * r) * Math.sin(lo * r), Math.sin(la * r)];
+  const [a, b] = DATA.ideal.map(([la, lo]) => v(la, lo)), n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nn = Math.hypot(...n);
+  return (i) => { const p = v(P.lat[i], P.lon[i]); return Math.abs(Math.asin((n[0] * p[0] + n[1] * p[1] + n[2] * p[2]) / nn)) * 6371009; }; })();
 const gCasing = L.polyline(latlngs, { color: "#fff", weight: 9, opacity: .9, renderer: lineRenderer, interactive: false }).addTo(map);
 let gPath = L.layerGroup().addTo(map);
 const gHit = L.polyline(latlngs, { color: "#000", weight: 22, opacity: 0, renderer: lineRenderer }).addTo(map);
@@ -472,7 +476,7 @@ gHit.on("click", (e) => { const i = nearestIdx(e.latlng); L.popup().setLatLng(la
 
 function pointHtml(i) {
   const surf = SURF[P.r[i]].name;
-  return `<b>km ${fmt(P.d[i], 2)}</b><br>Altitud ${fmt(P.e[i])} m · pendiente ${P.s[i] > 0 ? "+" : ""}${fmt(P.s[i], 1)}%<br>${esc(classOf(P.c[i]).name)} · ${surf}<br>Llegas a las ${fmtH(P.t[i])} de marcha`;
+  return `<b>km ${fmt(P.d[i], 2)}</b><br>Altitud ${fmt(P.e[i])} m · pendiente ${P.s[i] > 0 ? "+" : ""}${fmt(P.s[i], 1)}%<br>${esc(classOf(P.c[i]).name)} · ${surf}<br>Llegas a las ${fmtH(P.t[i])} de marcha<br>A ${fmt(distRecta(i))} m de la recta`;
 }
 function renderReadout(i) {
   if (i == null) { $("#readout").innerHTML = `<span class="lbl">Pasa el ratón por el perfil o por la línea del mapa</span>`; return; }
@@ -481,7 +485,7 @@ function renderReadout(i) {
     ["km", fmt(P.d[i], 2)], ["altitud", fmt(P.e[i]) + " m"],
     ["pendiente", `<span style="color:${slopeColor(P.s[i])}">●</span> ${P.s[i] > 0 ? "+" : ""}${fmt(P.s[i], 1)}%`],
     ["terreno", `<span style="color:${t.color}">■</span> ${esc(t.name)}`], ["superficie", SURF[P.r[i]].name],
-    ["tiempo acumulado", fmtH(P.t[i])],
+    ["tiempo acumulado", fmtH(P.t[i])], ["a la recta", fmt(distRecta(i)) + " m"],
   ].map(([k, v]) => `<span><span class="lbl">${k}</span><b>${v}</b></span>`).join("");
 }
 renderReadout(null);

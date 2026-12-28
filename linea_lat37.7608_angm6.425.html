@@ -119,7 +119,18 @@ table.t td.r, table.t th.r { text-align: right; font-family: var(--mono); font-s
 table.t tr.click { cursor: pointer; }
 table.t tr.click:hover td { background: var(--surface-2); }
 .note { font-size: 13px; color: var(--muted); }
+.fh { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.fb { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); margin-top: 3px; }
+.fd { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; margin: 7px 0 0; font-size: 12.5px; line-height: 1.35; }
+.fd dt { color: var(--muted); font-size: 11.5px; }
+.fd dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.fd dd.al { color: var(--sev-alta-ink); }
+/* el globo de Leaflet es siempre blanco, tambien en tema oscuro */
+.leaflet-popup-content .fd dt { color: #66706a; }
+.leaflet-popup-content .fd dd.al { color: #b3261e; }
 .note p { margin: 0 0 9px; }
+.inc.finca { border-bottom-color: var(--line); border-radius: 0; padding: 12px 8px; }
+.inc.finca.sel { border-color: var(--accent); border-radius: 10px; }
 .note b { color: var(--ink); font-weight: 600; }
 
 /* perfil */
@@ -666,24 +677,40 @@ document.querySelector(".tabs").addEventListener("click", (e) => { const t = e.t
   $("#tabFin").hidden = false;
   const FS = F.fincas;
   $("#nFin").textContent = F.n_cruza;
-  const PAL = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#42d4f4", "#f032e6", "#9a6324", "#469990", "#808000"];
+  const SEM = [["#2e9e4f", "Sin señales"], ["#f59e0b", "Revisar antes"], ["#d73027", "Evitar o pedir permiso"]];
   const g = L.layerGroup().addTo(map); layersCtl.addOverlay(g, "Fincas (catastro)");
-  const f = { solo: false };
+  const f = { solo: false, off: new Set() };
   let sel = null;
-  const info = (x) => `<b>Finca ${esc(x.ref)}</b><br>${fmt(x.area_ha, 2)} ha · ${esc(x.freguesia || "")}${x.municipio ? " (" + esc(x.municipio) + ")" : ""}<br>` +
-    (x.cruza ? `<span class="num">km ${fmt(x.km_in, 2)}–${fmt(x.km_out, 2)}</span> · ${fmt(x.len_m)} m dentro${x.pasos > 1 ? ` (entra ${x.pasos} veces)` : ""}` : `No la pisa: queda a ${fmt(x.dist_m || 0)} m del camino, dentro del corredor`) +
-    (x.uso.length ? `<br>Uso: ${x.uso.slice(0, 3).map(([n, m]) => `${esc(n)} (${fmt(m)} m)`).join(", ")}` : "");
-  let ci = 0;
+  const badge = (x) => `<span class="fb" style="--c:${SEM[x.nivel][0]}">${SEM[x.nivel][1]}</span>`;
+  // ficha etiqueta/valor, la misma en el mapa y en la lista
+  const datos = (x) => {
+    const de = (p) => x.motivos.filter((m) => m.startsWith(p)).map((m) => m.slice(p.length));
+    const filas = [
+      ["Alerta", x.motivos.filter((m) => !/^(Uso|Zona de caza|Área protegida|Red Natura 2000): /.test(m))],
+      ["Superficie", [`${fmt(x.area_ha, 2)} ha`]],
+      ["Lugar", [[x.freguesia, x.municipio].filter(Boolean).join(", ")]],
+      x.cruza ? ["Dentro", [`${fmt(x.len_m)} m${x.pasos > 1 ? ` (entra ${x.pasos} veces)` : ""}`]]
+              : ["Distancia", [`a ${fmt(x.dist_m || 0)} m, no la pisa`]],
+      ["Tramo", [x.cruza ? `km ${fmt(x.km_in, 2)} – ${fmt(x.km_out, 2)}` : `km ${fmt(x.km_in, 2)}`]],
+      ["Uso", x.uso.slice(0, 3).map(([n, m]) => `${n} ·\u00a0${fmt(m)}\u00a0m`)],
+      ["Protegida", de("Área protegida: ")],
+      ["Caza", de("Zona de caza: ")],
+      ["Natura 2000", de("Red Natura 2000: ")],
+    ];
+    return `<dl class="fd">${filas.map(([k, v]) => [k, v.filter(Boolean)]).filter(([, v]) => v.length)
+      .map(([k, v]) => `<dt>${k}</dt><dd${k === "Alerta" ? ' class="al"' : ""}>${v.map(esc).join("<br>")}</dd>`).join("")}</dl>`;
+  };
+  const info = (x) => `<div class="fh">Finca ${esc(x.ref)}</div>${badge(x)}${datos(x)}`;
   const polys = FS.map((x, i) => {
-    const col = x.cruza ? PAL[ci++ % PAL.length] : "#777";
-    const p = L.polygon(x.geom, x.cruza ? { color: col, weight: 2, fillColor: col, fillOpacity: .18 } : { color: col, weight: 1, dashArray: "4 4", fillOpacity: .04 })
-      .bindPopup(info(x)).bindTooltip(`Finca ${esc(x.ref)}`, { sticky: true });
+    const col = SEM[x.nivel][0];
+    const p = L.polygon(x.geom, x.cruza ? { color: col, weight: 2, fillColor: col, fillOpacity: .18 } : { color: col, weight: 1, dashArray: "4 4", fillOpacity: .06 })
+      .bindPopup(info(x), { minWidth: 250, maxHeight: 320 }).bindTooltip(`Finca ${esc(x.ref)}`, { sticky: true });
     p.on("click", () => { sel = i; activateTab("pFin"); render(); const el = document.querySelector(`[data-f="${i}"]`); if (el) scrollInside(el); });
     p._col = col; return p;
   });
   function render() {
-    polys.forEach((p, i) => { const on = FS[i].cruza || f.solo; if (on !== g.hasLayer(p)) on ? p.addTo(g) : g.removeLayer(p); p.setStyle({ weight: i === sel ? 4 : FS[i].cruza ? 2 : 1 }); });
-    const vis = FS.map((x, i) => [x, i]).filter(([x]) => x.cruza || f.solo);
+    polys.forEach((p, i) => { const on = (FS[i].cruza || f.solo) && !f.off.has(FS[i].nivel); if (on !== g.hasLayer(p)) on ? p.addTo(g) : g.removeLayer(p); p.setStyle({ weight: i === sel ? 4 : FS[i].cruza ? 2 : 1 }); });
+    const vis = FS.map((x, i) => [x, i]).filter(([x]) => (x.cruza || f.solo) && !f.off.has(x.nivel));
     const totHa = FS.filter((x) => x.cruza).reduce((a, x) => a + x.area_ha, 0);
     $("#pFin").innerHTML = `
       <p class="note">Parcelas del catastro portugués (DGT) que toca el corredor de ±${fmt(F.margin_m)} m. No incluye titulares: no son datos públicos. Para saber de quién es una finca hay que pedirlo en la Conservatória do Registo Predial con su referencia.</p>
@@ -691,16 +718,19 @@ document.querySelector(".tabs").addEventListener("click", (e) => { const t = e.t
       <tr><td>Solo tocadas por el corredor</td><td class="r">${F.n_toca - F.n_cruza}</td></tr>
       <tr><td>Camino con catastro</td><td class="r">${fmt(F.km_con_catastro, 1)} de ${fmt(S.km, 1)} km</td></tr>
       ${F.sin_catastro.length ? `<tr><td>Tramos sin catastro</td><td class="r num">${F.sin_catastro.map(([a, b]) => `km ${fmt(a, 1)}–${fmt(b, 1)}`).join(", ")}</td></tr>` : ""}</table>
-      <div class="chips"><button type="button" class="chip" data-solo aria-pressed="${f.solo}">Ver también las que solo toca el corredor</button></div>
-      ${vis.map(([x, i]) => `<div class="inc${i === sel ? " sel" : ""}" tabindex="0" role="button" data-f="${i}">
+      <div class="chips"><button type="button" class="chip" data-solo aria-pressed="${f.solo}">Ver también las que solo toca el corredor</button>
+        ${[2, 1, 0].map((n) => `<button type="button" class="chip" data-nivel="${n}" aria-pressed="${!f.off.has(n)}"><span style="color:${SEM[n][0]}">●</span> ${SEM[n][1]} (${F.semaforo[n]})</button>`).join("")}</div>
+      <p class="note">Semáforo orientativo. <b>Rojo</b>: valla, muro, edificio a menos de 50 m, autopista, tren o zona militar. <b>Naranja</b>: cultivo, pasto, suelo edificado o parque/reserva. <b>Verde</b>: no consta nada, que no es lo mismo que permitido: casi ninguna valla rural está cartografiada. La <b>zona de caza</b> no cambia el color porque cubre casi todo el recorrido (${FS.filter((x) => x.cruza && x.motivos.some((m) => m.startsWith("Zona de caza"))).length} de ${F.n_cruza} fincas); en Portugal se caza sobre todo jueves, domingos y festivos.</p>
+      ${vis.map(([x, i]) => `<div class="inc finca${i === sel ? " sel" : ""}" tabindex="0" role="button" data-f="${i}">
         <div class="ic" style="background:${polys[i]._col}"></div>
-        <div><div class="t">${esc(x.ref)} <span style="font-weight:400">· ${fmt(x.area_ha, 1)} ha</span></div>
-        <div class="d">${esc(x.freguesia || "")}${x.cruza ? ` · ${fmt(x.len_m)} m dentro` : ` · a ${fmt(x.dist_m || 0)} m`}${x.uso.length ? " · " + esc(x.uso[0][0]) : ""}</div></div>
+        <div><div class="t">${esc(x.ref)}</div>${badge(x)}${datos(x)}</div>
         <div class="km">km ${fmt(x.km_in, 1)}${x.cruza && x.km_out - x.km_in >= 0.1 ? `<br>– ${fmt(x.km_out, 1)}` : ""}</div></div>`).join("")}
       <p class="note" style="margin-top:8px">Fuente: ${esc(F.fuente)}</p>`;
   }
   $("#pFin").addEventListener("click", (e) => {
     if (e.target.closest("[data-solo]")) { f.solo = !f.solo; render(); return; }
+    const nv = e.target.closest("[data-nivel]");
+    if (nv) { const n = +nv.dataset.nivel; f.off.has(n) ? f.off.delete(n) : f.off.add(n); render(); return; }
     const it = e.target.closest("[data-f]"); if (!it) return;
     sel = +it.dataset.f; const x = FS[sel];
     map.flyToBounds(polys[sel].getBounds().pad(.2), { maxZoom: 17, duration: .6 }); setTimeout(() => polys[sel].openPopup(), 650);

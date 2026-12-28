@@ -16,8 +16,27 @@
   button:hover, a.b:hover { background: #3d4b42; }
   :focus-visible { outline: 2px solid #5aa9e6; outline-offset: 2px; }
   label { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
-  #info { left: 50%; bottom: 120px; transform: translateX(-50%); max-width: min(520px, 90vw); text-align: center; }
-  #profile { position: fixed; left: 10px; right: 10px; bottom: 26px; width: calc(100% - 20px); height: 80px; background: rgba(20,26,22,.82); border-radius: 8px; cursor: pointer; }
+  #info { left: 50%; bottom: 236px; transform: translateX(-50%); max-width: min(520px, 90vw); text-align: center; }
+  #bar { position: fixed; left: 10px; right: 10px; bottom: 26px; background: rgba(20,26,22,.9); border-radius: 8px; padding: 6px; }
+  #days { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+  #days .sp { flex: 1; }
+  #days button.now { background: #b8502a; border-color: #e07b4f; }
+  #profile { display: block; width: 100%; height: 160px; cursor: crosshair; touch-action: none; }
+  #tip { position: fixed; pointer-events: none; z-index: 3; max-width: 340px; white-space: pre-line; }
+  #panel { top: 10px; bottom: 236px; right: 292px; width: min(440px, calc(100vw - 312px)); display: flex; flex-direction: column; gap: 8px; z-index: 2; }
+  #panel[hidden], #tip[hidden] { display: none; }
+  #tabs, #chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  [aria-pressed="true"], [aria-selected="true"] { background: #b8502a; border-color: #e07b4f; }
+  #body { overflow: auto; flex: 1; }
+  .row { display: flex; gap: 8px; width: 100%; text-align: left; margin-bottom: 3px; }
+  .row b { min-width: 62px; }
+  .row:disabled { opacity: .45; cursor: default; }
+  .row small { display: block; opacity: .75; }
+  .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 3px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  td { border-bottom: 1px solid #3d4b42; padding: 3px 4px; }
+  td + td { text-align: right; }
+  h3 { font-size: 13px; margin: 6px 0; }
   #attrib { position: fixed; left: 10px; right: 10px; bottom: 6px; font-size: 11px; text-shadow: 0 0 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
@@ -30,11 +49,19 @@
   <button id="auto" type="button" aria-pressed="false">Auto-caminar (espacio)</button>
   <label>Velocidad <input id="speed" type="range" min="1" max="40" value="5"><span id="speedv"></span></label>
   <label>Ir al km <input id="km" type="number" step="0.1" style="width:80px"><button id="go" type="button">Ir</button></label>
-  <select id="jump" aria-label="Saltar a una incidencia o punto de agua"></select>
+  <button id="open" type="button" aria-pressed="false">Datos y lugares (L)</button>
   <small>Clic en la escena: mirar con el ratón (Esc sale). W/S o ↑/↓ avanzar, A/D de lado (modo libre), Shift rápido.</small>
 </div>
 <div class="box" id="info" hidden></div>
-<canvas id="profile" aria-label="Perfil de elevación; clic para saltar"></canvas>
+<div class="box" id="panel" hidden>
+  <div id="tabs" role="tablist"></div>
+  <div id="body"></div>
+</div>
+<div id="bar">
+  <div id="days"></div>
+  <canvas id="profile" aria-label="Perfil con jornadas y lugares: clic para ir, rueda para acercar, arrastrar para desplazar. La lista completa está en «Datos y lugares»."></canvas>
+</div>
+<div class="box" id="tip" hidden></div>
 <div id="attrib"></div>
 
 <script type="module">
@@ -208,7 +235,7 @@ function unload(k) {
     if (o.isInstancedMesh) o.dispose();                    // geometria y material compartidos
     else if (o.isMesh) {
       o.geometry.dispose();
-      if (o.material.map) { o.material.map.dispose(); o.material.dispose(); }
+      if (o.material.map?.isTexture) { o.material.map.dispose(); o.material.dispose(); }   // edificios: material es un array
     }
   });
   loaded.delete(k);
@@ -302,14 +329,10 @@ $("#auto").onclick = () => setAuto(!auto);
 $("#go").onclick = () => { const v = parseFloat($("#km").value); if (Number.isFinite(v)) goTo(v); };
 $("#km").onkeydown = (e) => { if (e.key === "Enter") $("#go").click(); };
 $("#km").min = kmMin; $("#km").max = kmMax; $("#km").placeholder = `${kmMin}–${kmMax.toFixed(0)}`;
-const jumps = M.info.map((it, i) => [it, i]).filter(([it]) => it.kind !== "km").sort((a, b) => a[0].km - b[0].km);
-$("#jump").add(new Option("Saltar a…", ""));
-jumps.forEach(([it, i]) => $("#jump").add(new Option(`km ${it.km.toFixed(2)} · ${it.title}`, i)));
-$("#jump").onchange = (e) => { if (e.target.value !== "") goTo(M.info[e.target.value].km - 0.012); e.target.value = ""; e.target.blur(); };
-
 addEventListener("keydown", (e) => {
-  if (e.target.matches("input, select") || (e.code === "Space" && e.target.matches("button, a"))) return;
+  if (e.target.matches("input, select") || e.target.closest?.("#panel") || (e.code === "Space" && e.target.matches("button, a"))) return;
   if (e.code === "KeyM") setMode(!free);
+  else if (e.code === "KeyL") togglePanel();
   else if (e.code === "Space") { e.preventDefault(); setAuto(!auto); }
   else if (/^(Arrow|Key[WASD]|Shift)/.test(e.code)) { e.preventDefault(); keys.add(e.code); }
 });
@@ -328,47 +351,314 @@ addEventListener("pointermove", (e) => {
   else if (drag) { look(drag[0] - e.clientX, drag[1] - e.clientY); drag = [e.clientX, e.clientY]; }
 });
 
-/* ---------- perfil ---------- */
-const prof = $("#profile"), pc = prof.getContext("2d");
-const inRange = P.filter((p) => p[3] >= kmMin && p[3] <= kmMax);
+/* ---------- datos de la pagina de la linea ---------- */
+async function pageData() {
+  try {
+    const html = await (await fetch(M.page, { cache: "no-cache" })).text();
+    const from = html.indexOf("const DATA = ") + "const DATA = ".length;
+    return JSON.parse(html.slice(from, html.indexOf("\n", from)).trim().replace(/;$/, ""));
+  } catch (e) {
+    console.warn("sin datos de la pagina de la linea", e);
+    return null;
+  }
+}
+const D = await pageData();
+const S = D?.summary, stages = D?.stages || [], hoursAt = D?.points?.t;
+const nf = (v, d = 0) => v == null ? "—" : Number(v).toLocaleString("es-ES", { maximumFractionDigits: d });
+const hm = (h) => `${Math.floor(Math.round(h * 60) / 60)} h ${String(Math.round(h * 60) % 60).padStart(2, "0")}`;
+function hours(k) {                      // horas acumuladas hasta el km k
+  if (!hoursAt) return null;
+  const d = D.points.d;
+  let a = 0, b = d.length - 1;
+  while (b - a > 1) { const m = (a + b) >> 1; (d[m] <= k ? a = m : b = m); }
+  return hoursAt[a] + (hoursAt[b] - hoursAt[a]) * Math.min(1, Math.max(0, (k - d[a]) / ((d[b] - d[a]) || 1)));
+}
+const dayOf = (k) => stages.find((t) => k < t.km_end) || stages.at(-1);
+
+const CATS = {
+  parada: { name: "Paradas", color: "#c77dff" },
+  potable: { name: "Beber", color: "#4cc9f0" },
+  agua: { name: "Agua", color: "#3a7bd5" },
+  cruce: { name: "Carreteras", color: "#f4a261" },
+  obstaculo: { name: "Obstáculos", color: "#ef476f" },
+};
+const LANES = ["potable", "agua", "cruce", "obstaculo"];
+const items = [];
+for (const i of D?.incidents || [])
+  items.push({ km: i.km, cat: i.cat === "agua" ? "agua" : i.cat === "carretera" || i.cat === "tren" ? "cruce" : "obstaculo",
+               title: i.title, text: i.detail || "" });
+for (const w of D?.agua || [])
+  items.push({ km: w.km, cat: w.grp === "potable" ? "potable" : "agua", title: `${w.kind}${w.name ? " · " + w.name : ""}`,
+               text: `${w.grp === "potable" ? "Potable" : "Tratar antes de beber"} · a ${nf(w.off_m)} m de la línea` });
+const nearestWater = (k) => (D?.agua || []).filter((w) => w.grp === "potable")
+  .sort((a, b) => Math.abs(a.km - k) - Math.abs(b.km - k))[0];
+for (const t of stages) {
+  const w = nearestWater(t.km_end);
+  items.push({ km: t.km_end, cat: "parada", title: t === stages.at(-1) ? `Meta · fin del día ${t.n}` : `Parada del día ${t.n}`,
+               text: `${nf(t.km_end - t.km_start, 1)} km · ${hm(t.h)} · +${nf(t.up)} / −${nf(t.down)} m`
+                     + (w ? `\nAgua potable más cercana: ${w.name || w.kind} (km ${nf(w.km, 1)})` : "") });
+}
+items.sort((a, b) => a.km - b.km);
+const inBuilt = (k) => k >= kmMin - 0.01 && k <= kmMax + 0.01;
+const jumpTo = (k) => goTo(k - 0.012);   // un poco antes, para verlo delante
+
+/* ---------- barra: perfil, jornadas y lugares ---------- */
+const prof = $("#profile"), pc = prof.getContext("2d"), tip = $("#tip");
+const inRange = P.filter((p) => p[3] >= kmMin - 0.05 && p[3] <= kmMax + 0.05);
 const eMin = Math.min(...inRange.map((p) => p[4])), eMax = Math.max(...inRange.map((p) => p[4]));
-const px = (k) => (k - kmMin) / (kmMax - kmMin) * prof.width;
-let base;
+const L = 74, HEAD = 18, CHART = 72, AXIS = 14, LANE = 14;
+let view = [kmMin, kmMax], base = null, W = 0;
+const px = (k) => L + (k - view[0]) / (view[1] - view[0]) * (W - L);
+const kmAt = (x) => view[0] + (x - L) / (W - L) * (view[1] - view[0]);
+const ey = (e) => HEAD + CHART - 2 - (e - eMin) / ((eMax - eMin) || 1) * (CHART - 10);
+const slopeColor = (s) => (D?.slope_bands || []).find((b) => Math.abs(s) <= b.lim)?.color || "#8fae8a";
+
+function setView(a, b) {
+  const span = Math.min(kmMax - kmMin, Math.max(Math.min(1, kmMax - kmMin), b - a));
+  a = Math.max(kmMin, Math.min(kmMax - span, a));
+  view = [a, a + span];
+  drawProfile();
+}
+const zoom = (f, c = (view[0] + view[1]) / 2) => setView(c - (c - view[0]) * f, c + (view[1] - c) * f);
+
 function drawProfile() {
-  prof.width = prof.clientWidth; prof.height = prof.clientHeight;
-  pc.fillStyle = "#8fae8a";
-  pc.beginPath(); pc.moveTo(0, prof.height);
-  for (const p of inRange) pc.lineTo(px(p[3]), prof.height - 6 - (p[4] - eMin) / ((eMax - eMin) || 1) * (prof.height - 22));
-  pc.lineTo(prof.width, prof.height); pc.fill();
-  for (const [it] of jumps) { pc.fillStyle = COLORS[it.kind]; pc.fillRect(px(it.km) - 1, 0, 2, 8); }
-  pc.fillStyle = "#f2f0e8"; pc.font = "11px system-ui";
-  pc.fillText(`km ${kmMin}–${kmMax.toFixed(1)} · ${eMin.toFixed(0)}–${eMax.toFixed(0)} m`, 6, 20);
+  const r = Math.min(devicePixelRatio, 2);
+  W = prof.clientWidth;
+  const H = prof.clientHeight;
+  prof.width = W * r; prof.height = H * r;
+  pc.setTransform(r, 0, 0, r, 0, 0);
+  pc.save(); pc.beginPath(); pc.rect(L, 0, W - L, H); pc.clip();
+  pc.font = "11px system-ui"; pc.textBaseline = "middle";
+  stages.forEach((t, i) => {             // bandas de jornada
+    const a = px(t.km_start), b = px(t.km_end);
+    pc.fillStyle = i % 2 ? "rgba(255,255,255,.09)" : "rgba(255,255,255,.03)";
+    pc.fillRect(a, 0, b - a, H);
+    const label = [`Día ${t.n} · ${nf(t.km_end - t.km_start, 1)} km · ${hm(t.h)}`, `Día ${t.n}`];
+    const fit = label.find((x) => pc.measureText(x).width < Math.min(b, W) - Math.max(a, L) - 8);
+    pc.fillStyle = "#f2f0e8";
+    if (fit) pc.fillText(fit, Math.max(a, L) + 4, HEAD / 2);
+  });
+  for (let i = 1; i < inRange.length; i++) {   // perfil coloreado por pendiente
+    const p = inRange[i - 1], q = inRange[i];
+    if (q[3] < view[0] || p[3] > view[1]) continue;
+    pc.fillStyle = slopeColor(q[5]);
+    pc.beginPath();
+    pc.moveTo(px(p[3]), HEAD + CHART); pc.lineTo(px(p[3]), ey(p[4]));
+    pc.lineTo(px(q[3]) + 0.6, ey(q[4])); pc.lineTo(px(q[3]) + 0.6, HEAD + CHART);
+    pc.fill();
+  }
+  const span = view[1] - view[0], step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find((v) => span / v <= (W - L) / 60) || 100;
+  pc.fillStyle = "#c8cec6"; pc.textAlign = "center";
+  for (let k = Math.ceil(view[0] / step) * step; k <= view[1]; k += step) {
+    pc.fillRect(px(k), HEAD + CHART, 1, 3);
+    pc.fillText(`${nf(k, 1)} km`, px(k), HEAD + CHART + 9);
+  }
+  LANES.forEach((cat, n) => {
+    const y = HEAD + CHART + AXIS + LANE * n + LANE / 2;
+    pc.fillStyle = "rgba(255,255,255,.14)"; pc.fillRect(L, y, W - L, 1);
+    pc.fillStyle = CATS[cat].color;
+    for (const it of items) if (it.cat === cat && it.km >= view[0] && it.km <= view[1]) {
+      pc.beginPath(); pc.arc(px(it.km), y, 4, 0, 7); pc.fill();
+    }
+  });
+  for (const t of stages) {              // paradas: linea y tienda
+    const x = px(t.km_end);
+    pc.fillStyle = CATS.parada.color; pc.fillRect(x - 1, HEAD - 2, 2, H);
+    pc.font = "15px system-ui"; pc.fillText("⛺", Math.min(x, W - 9), HEAD + 8);
+  }
+  pc.restore();
+  pc.textAlign = "left"; pc.textBaseline = "middle"; pc.font = "11px system-ui"; pc.fillStyle = "#f2f0e8";
+  pc.fillText(`${nf(eMax)} m`, 4, HEAD + 8); pc.fillText(`${nf(eMin)} m`, 4, HEAD + CHART - 6);
+  LANES.forEach((cat, n) => { pc.fillStyle = CATS[cat].color; pc.fillText(CATS[cat].name, 4, HEAD + CHART + AXIS + LANE * n + LANE / 2); });
   base = pc.getImageData(0, 0, prof.width, prof.height);
 }
+
+function pick(x, y) {                    // lugar bajo el raton
+  const n = Math.floor((y - HEAD - CHART - AXIS) / LANE);
+  const cat = y < HEAD + CHART ? "parada" : LANES[n];
+  let best = null;
+  for (const it of items) {
+    const d = Math.abs(px(it.km) - x);
+    if (it.cat === cat && d < (cat === "parada" ? 11 : 7) && (!best || d < best.d)) best = { d, it };
+  }
+  return best?.it;
+}
+function showTip(e) {
+  const k = kmAt(e.offsetX), it = pick(e.offsetX, e.offsetY);
+  if (e.offsetX < L || k > view[1]) { tip.hidden = true; return; }
+  const t = dayOf(k);
+  tip.textContent = it ? `${it.title}\nkm ${nf(it.km, 2)}${it.text ? "\n" + it.text : ""}${inBuilt(it.km) ? "" : "\n(sin escena 3D)"}`
+    : `km ${nf(k, 1)} · ${nf(at(k).y)} m${t ? " · día " + t.n : ""}`;
+  tip.hidden = false;
+  tip.style.left = `${Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)}px`;
+  tip.style.top = `${e.clientY - tip.offsetHeight - 14}px`;
+}
+let grab = null;
+prof.addEventListener("pointerdown", (e) => { grab = { x: e.offsetX, view: [...view], moved: false }; prof.setPointerCapture(e.pointerId); });
+prof.addEventListener("pointermove", (e) => {
+  if (grab && Math.abs(e.offsetX - grab.x) > 4) grab.moved = true;
+  if (grab?.moved) {
+    const d = (grab.x - e.offsetX) / (W - L) * (grab.view[1] - grab.view[0]);
+    setView(grab.view[0] + d, grab.view[1] + d);
+    tip.hidden = true;
+  } else showTip(e);
+});
+prof.addEventListener("pointerup", (e) => {
+  if (grab && !grab.moved && e.offsetX >= L) {
+    const it = pick(e.offsetX, e.offsetY);
+    it ? jumpTo(it.km) : goTo(kmAt(e.offsetX));
+  }
+  grab = null;
+});
+prof.addEventListener("pointerleave", () => tip.hidden = true);
+prof.addEventListener("wheel", (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.3 : 1 / 1.3, kmAt(Math.max(L, e.offsetX))); }, { passive: false });
+
+function button(label, title, onclick, cls) {
+  const b = document.createElement("button");
+  b.type = "button"; b.title = title; b.onclick = onclick;
+  if (cls) b.className = cls;
+  b.append(label);
+  return b;
+}
+const dayButtons = stages.map((t) => {
+  const b = button(`Día ${t.n}`, `Ir al inicio del día ${t.n}`, () => { goTo(t.km_start); setView(t.km_start, t.km_end); });
+  b.disabled = !inBuilt(t.km_start);
+  return [t, b];
+});
+const sp = document.createElement("span");
+sp.className = "sp";
+$("#days").append(...dayButtons.map(([, b]) => b),
+  button("⛺ Siguiente parada", "Ir a donde acaba la jornada", () => { const t = stages.find((s) => s.km_end > km + 0.02); if (t) jumpTo(t.km_end); }),
+  sp, button("−", "Alejar el perfil", () => zoom(1.6)), button("+", "Acercar el perfil", () => zoom(1 / 1.6, km)),
+  button("Toda la línea", "Ver el perfil entero", () => setView(kmMin, kmMax)));
 drawProfile();
-prof.onclick = (e) => goTo(kmMin + e.offsetX / prof.clientWidth * (kmMax - kmMin));
+
+/* ---------- panel de datos y lugares ---------- */
+function el(tag, ...kids) { const e = document.createElement(tag); e.append(...kids.filter((k) => k != null)); return e; }
+const table = (rows) => el("table", ...rows.map((r) => el("tr", ...r.map((c) => el("td", String(c))))));
+function row(k, color, title, sub) {
+  const dot = el("span");
+  dot.className = "dot"; dot.style.background = color;
+  const b = button(dot, inBuilt(k) ? "Ir a este punto" : "Sin escena 3D en este km", () => jumpTo(k), "row");
+  b.append(el("b", `km ${nf(k, 1)}`), el("span", title, sub ? el("small", sub) : null));
+  b.disabled = !inBuilt(k);
+  return b;
+}
+const shown = new Set(Object.keys(CATS));
+let query = "";
+function places(list) {
+  const q = query.toLowerCase();
+  const hits = items.filter((it) => shown.has(it.cat) && `${it.title} ${it.text}`.toLowerCase().includes(q));
+  list.replaceChildren(el("small", `${hits.length} lugares`), ...hits.map((it) => row(it.km, CATS[it.cat].color, it.title, it.text)));
+}
+const TABS = {
+  Lugares() {
+    const search = el("input");
+    search.type = "search"; search.placeholder = "Buscar: nombre de carretera, arroyo, fuente…"; search.value = query;
+    search.setAttribute("aria-label", "Buscar lugares");
+    const list = el("div"), chips = el("div", ...Object.entries(CATS).map(([key, c]) => {
+      const b = button(c.name, `Mostrar u ocultar ${c.name.toLowerCase()}`, () => {
+        shown.has(key) ? shown.delete(key) : shown.add(key);
+        b.setAttribute("aria-pressed", shown.has(key)); places(list);
+      });
+      b.setAttribute("aria-pressed", shown.has(key));
+      return b;
+    }));
+    chips.id = "chips";
+    search.oninput = () => { query = search.value; places(list); };
+    places(list);
+    return [search, chips, list];
+  },
+  Jornadas() {
+    return stages.flatMap((t) => {
+      const water = items.filter((i) => i.cat === "potable" && i.km >= t.km_start && i.km < t.km_end);
+      const stop = items.find((i) => i.cat === "parada" && i.km === t.km_end);
+      return [el("h3", `Día ${t.n} · km ${nf(t.km_start, 1)} a ${nf(t.km_end, 1)}`),
+        row(t.km_start, "#f2f0e8", "Salida", `${water.length} puntos para beber en la jornada`),
+        row(t.km_end, CATS.parada.color, stop.title, stop.text)];
+    });
+  },
+  Resumen() {
+    if (!S) return [];
+    const c = S.counts || {}, R = D.rating;
+    return [el("h3", M.title), table([
+      ["Distancia", `${nf(S.km, 1)} km (recta ${nf(S.km_ideal, 1)} km)`],
+      ["Desnivel", `+${nf(S.up)} / −${nf(S.down)} m`],
+      ["Altitud", `${nf(S.elev_min)} a ${nf(S.elev_max)} m`],
+      ["Pendiente media / máxima", `${nf(S.slope_mean, 1)} % / ${nf(S.slope_max, 1)} %`],
+      ["Tiempo andando", `${hm(S.hours)} (${nf(S.days, 1)} días de ${nf(S.hours_per_day)} h)`],
+      ["Desvío máximo de la recta", `${nf(S.max_dev_m)} m`],
+      ["Edificios tocados", nf(S.buildings_touched)],
+      ["Metros sobre agua", nf(S.water_m)],
+      ...Object.entries(S.surface_km || {}).map(([k, v]) => [k === "ninguno" ? "Campo a través" : `Por ${k}`, `${nf(v, 1)} km`]),
+    ]),
+    R ? el("h3", `Rating ${nf(R.rating, 1)} · qué resta`) : null,
+    R ? table(Object.entries(R.breakdown).map(([k, v]) => [R.labels?.[k] || k, `${v.count} · ${nf(v.points)} pts`])) : null,
+    el("h3", "Cruces"), table(Object.entries(c).map(([k, v]) => [R?.labels?.[k] || k.replaceAll("_", " "), v]))];
+  },
+  Terreno() {
+    return [el("h3", "Cobertura del suelo"), table((D?.terrain || []).map((t) => [t.name, `${nf(t.km, 1)} km · ${nf(t.pct, 1)} %`])),
+      el("h3", "Pendiente (colores del perfil)"), ...(D?.slope_dist || []).map((t) => {
+        const dot = el("span"); dot.className = "dot"; dot.style.cssText = `display:inline-block;margin-right:6px;background:${t.color}`;
+        return el("div", dot, `${t.name}: ${nf(t.km, 1)} km`);
+      })];
+  },
+  Fincas() {
+    const F = D?.fincas;
+    if (!F) return [el("p", "Esta línea no tiene fincas calculadas (python fincas.py).")];
+    return [el("p", `${F.n_cruza} fincas cruzadas y ${F.n_toca} tocadas por el corredor. Fuente: ${F.fuente}`),
+      ...F.fincas.map((f) => row(f.km_in, f.cruza ? "#e9c46a" : "#8a94a0", `${f.ref} · ${nf(f.area_ha, 1)} ha`,
+        `${f.cruza ? `La cruza: ${nf(f.len_m)} m` : "La toca el corredor"}${f.uso?.length ? " · " + f.uso[0][0] : ""}`))];
+  },
+};
+let tab = "Lugares";
+function showTab(name) {
+  tab = name;
+  for (const b of $("#tabs").children) b.setAttribute("aria-selected", b.textContent === name);
+  $("#body").replaceChildren(...(D ? TABS[name]().filter(Boolean) : [el("p", "No se pudo leer la página de la línea; recarga.")]));
+}
+$("#tabs").append(...Object.keys(TABS).map((n) => { const b = button(n, "", () => showTab(n)); b.setAttribute("role", "tab"); return b; }));
+function togglePanel() {
+  const p = $("#panel");
+  p.hidden = !p.hidden;
+  $("#open").setAttribute("aria-pressed", !p.hidden);
+  if (!p.hidden) { document.exitPointerLock?.(); showTab(tab); }
+}
+$("#open").onclick = togglePanel;
 
 /* ---------- HUD ---------- */
 const SURF = ["campo a través", "senda o pista", "carretera"];
 function line(text, big) { const d = document.createElement(big ? "b" : "div"); d.textContent = text; return d; }
 const dist = (k) => (k - km < 1 ? `${Math.round((k - km) * 1000)} m` : `${(k - km).toFixed(1)} km`);
+let lastKm = null;
 let fps = 0, frames = 0, since = performance.now();
 function hud() {
   const p = at(km), h = ground(pos.x, pos.z);
-  const next = (kind) => jumps.find(([it]) => it.kind === kind && it.km > km + 0.002)?.[0];
-  const inc = next("incidencia"), water = next("agua");
+  const next = (cat) => items.find((it) => it.cat === cat && it.km > km + 0.002);
+  const inc = items.find((it) => (it.cat === "cruce" || it.cat === "obstaculo") && it.km > km + 0.002);
+  const day = dayOf(km), drink = next("potable"), water = next("agua");
+  const left = day && hoursAt ? ` (${hm(Math.max(0, hours(day.km_end) - hours(km)))})` : "";
   $("#hud").replaceChildren(
     line(`km ${km.toFixed(2)}`, true),
+    ...(day ? [line(`Día ${day.n} de ${stages.length} · ⛺ parada en ${dist(day.km_end)}${left}`)] : []),
     line(`Altitud ${h === null ? "…" : h.toFixed(0) + " m"} · pendiente ${p.s > 0 ? "+" : ""}${p.s.toFixed(1)} %`),
     line(`${M.classes[p.c] || "Sin dato"} · ${SURF[p.r]}`),
-    line(inc ? `⚠ ${inc.title} en ${dist(inc.km)}` : "Sin más incidencias"),
+    line(inc ? `⚠ ${inc.title} en ${dist(inc.km)}` : "Sin más cruces ni obstáculos"),
+    line(drink ? `🚰 ${drink.title} en ${dist(drink.km)}` : "Sin más agua potable"),
     line(water ? `💧 ${water.title} en ${dist(water.km)}` : "Sin más agua"),
     line(`${fps} fps`));
+  for (const [t, b] of dayButtons) b.classList.toggle("now", t === day);
   const close = M.info.filter((it) => it.kind !== "km" && (Math.hypot(it.x - pos.x, it.z - pos.z) < 25 || Math.abs(it.km - km) < 0.02));
   $("#info").hidden = !close.length;
   $("#info").replaceChildren(...close.slice(0, 3).map((it) => line(`${it.title}${it.text ? " — " + it.text : ""}`)));
+  // si el perfil esta acercado, seguir la posicion al moverse
+  const moved = km !== lastKm;
+  lastKm = km;
+  if (moved && !grab && (km < view[0] || km > view[1]) && view[1] - view[0] < kmMax - kmMin - 0.01) setView(km - (view[1] - view[0]) * 0.1, km + (view[1] - view[0]) * 0.9);
   pc.putImageData(base, 0, 0);
-  pc.fillStyle = "#ff5a36"; pc.fillRect(px(km) - 1, 0, 3, prof.height);
+  if (km >= view[0] && km <= view[1]) {
+    pc.fillStyle = "#fff"; pc.fillRect(px(km) - 1, HEAD - 4, 3, prof.clientHeight);
+  }
 }
 
 /* ---------- bucle ---------- */

@@ -214,7 +214,7 @@ table.t tr.click:hover td { background: var(--surface-2); }
     </div>
     <div class="pane" id="pInc" role="tabpanel">
       <div class="chips" id="catChips"></div>
-      <div class="chips" id="sevChips"></div>
+      <div class="chips" id="sevChips" style="border-top:1px solid var(--line);padding-top:8px"></div>
       <div id="incList"></div>
     </div>
     <div class="pane" id="pTer" role="tabpanel" hidden></div>
@@ -275,7 +275,9 @@ let view = [0, P.d[N - 1]];
 let drag = null, hoverIdx = null, highlight = null, selInc = null;
 const PAD = { l: 48, r: 12, t: 18, b: 40 };
 const INC = DATA.incidents;
-const filt = { cats: new Set(Object.keys(CATS)), sevs: new Set(["alta", "media", "baja", "info"]) };
+// filtros: sin ninguna etiqueta marcada se ve todo; marcar una muestra solo esa, varias se suman
+const filt = { cats: new Set(), sevs: new Set() };
+const pasa = (i) => (!filt.cats.size || filt.cats.has(i.cat)) && (!filt.sevs.size || filt.sevs.has(i.sev));
 
 function idxAtKm(km) { let lo = 0, hi = N - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (P.d[m] < km) lo = m + 1; else hi = m; } return lo; }
 
@@ -508,7 +510,7 @@ function syncMarkers() {
   const z = map.getZoom(), far = z < DETAIL_ZOOM, placed = [];
   for (const i of INC) {
     const m = incMarkers.get(i.id);
-    let on = filt.cats.has(i.cat) && filt.sevs.has(i.sev) && (!far || i.sev === "alta" || i.id === selInc);
+    let on = pasa(i) && (!far || i.sev === "alta" || i.id === selInc);
     if (on && far && i.id !== selInc) {
       const p = map.project(m.getLatLng(), z);
       on = placed.every((q) => p.distanceTo(q) >= DOT_GAP_PX);
@@ -526,11 +528,11 @@ function chipRow() {
   $("#catChips").innerHTML = Object.entries(CATS).filter(([k]) => counts[k]).map(([k, c]) =>
     `<button type="button" class="chip" data-cat="${k}" aria-pressed="${filt.cats.has(k)}"><i style="background:${c.color}"></i>${c.name} <span class="num">${counts[k]}</span></button>`).join("");
   const sc = {}; for (const i of INC) sc[i.sev] = (sc[i.sev] || 0) + 1;
-  $("#sevChips").innerHTML = SEVS.filter(([k]) => sc[k]).map(([k, n]) =>
-    `<button type="button" class="chip" data-sev="${k}" aria-pressed="${filt.sevs.has(k)}">Gravedad ${n.toLowerCase()} <span class="num">${sc[k]}</span></button>`).join("");
+  $("#sevChips").innerHTML = `<span style="align-self:center;margin-right:2px;color:var(--muted);font:500 12px var(--sans)">Gravedad</span>` + SEVS.filter(([k]) => sc[k]).map(([k, n]) =>
+    `<button type="button" class="chip" data-sev="${k}" aria-pressed="${filt.sevs.has(k)}">${n} <span class="num">${sc[k]}</span></button>`).join("");
 }
 function renderInc() {
-  const vis = INC.filter((i) => filt.cats.has(i.cat) && filt.sevs.has(i.sev));
+  const vis = INC.filter((i) => pasa(i));
   $("#nInc").textContent = INC.length;
   syncMarkers();
   $("#incList").innerHTML = vis.length ? vis.map((i) => {
@@ -817,7 +819,7 @@ function drawProfile() {
 
   // incidencias (marcas arriba)
   for (const inc of INC) {
-    if (!(filt.cats.has(inc.cat) && filt.sevs.has(inc.sev))) continue;
+    if (!(pasa(inc))) continue;
     if (inc.km < a || inc.km > b) continue;
     const xx = X(inc.km), c = (CATS[inc.cat] || CATS.carretera).color;
     ctx.fillStyle = c; ctx.strokeStyle = c; ctx.globalAlpha = inc.id === selInc ? 1 : .8;
@@ -858,7 +860,7 @@ cv.addEventListener("pointerup", (e) => {
   } else if (py < PAD.t + 2) {
     const km = kmAtX(px), { x0, x1 } = geom(), kpp = (view[1] - view[0]) / (x1 - x0);
     let best = null, bd = 7 * kpp;
-    for (const inc of INC) { if (!(filt.cats.has(inc.cat) && filt.sevs.has(inc.sev))) continue; const d = Math.abs(inc.km - km); if (d < bd) { bd = d; best = inc; } }
+    for (const inc of INC) { if (!(pasa(inc))) continue; const d = Math.abs(inc.km - km); if (d < bd) { bd = d; best = inc; } }
     if (best) selectInc(best.id, true);
   } else {
     const i = nearestByKm(kmAtX(px)); map.panTo(latlngs[i]);
